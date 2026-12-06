@@ -32,7 +32,10 @@ color = [0.27 0.29 0.31; 0.08 0.31 0.59; 0.69 0.29 0.13];
 
 ax = nexttile(layout);
 colororder(ax,color);
-plot(ax,timeSec,frames);
+hold(ax,'on');
+curves = plot(ax,timeSec,frames);
+curves(2).LineStyle = '--';
+curves(3).LineStyle = ':';
 xlim(ax,[timeSec(1), timeSec(end)+1/fsHz]);
 xlabel(ax,'Time (s)');
 ylabel(ax,'Amplitude');
@@ -42,9 +45,10 @@ grid(ax,'on');
 ax = nexttile(layout);
 colororder(ax,color);
 hold(ax,'on');
+styles = {'-','--',':'};
 for i = 1:size(frames,2)
     [f,a] = audio_amplitude_spectrum(frames(:,i), fsHz, window, fftLength);
-    semilogx(ax,f(2:end),mag2db(max(a(2:end),1e-6)));
+    semilogx(ax,f(2:end),mag2db(max(a(2:end),1e-6)),styles{i});
 end
 set(ax,'XScale','log');
 xlim(ax,[20 20000]);
