@@ -58,7 +58,7 @@ PR 正文可以按以下顺序写。
 ## 5. 所有者审核和合并
 
 1. 打开待合并的 PR，确认目标分支是 `main`。检查 **Files changed**，按正文说明复现关键信号处理或评测结果。
-2. 核对通过后，由 `HX-Jan` 在 PR 页面执行 **Squash and merge**，让一次交付在 `main` 上对应一个提交。
+2. 核对通过后，由 `HX-Jan` 使用该 PR 的合并例外，选择 **Squash and merge**，让一次交付在 `main` 上对应一个提交。使用 GitHub CLI 时，可以在仓库目录运行 `gh pr merge 42 --squash --admin`。把 `42` 换成已审核的 PR 编号。这个权限只在 PR 合并时生效。
 3. PR 页面显示 **Merged** 后，组员再次执行 `git switch main` 和 `git pull --ff-only origin main`，再为下一项任务开新分支。
 
 | 遇到的问题 | 处理方式 |
