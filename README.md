@@ -19,6 +19,7 @@ signals = reference_signals(cfg);
 - [公共配置](src/evaluation/project_config.m)提供采样率、分界频率、预设、候选参数和验收阈值。模块从 `cfg` 读取这些约定。
 - [工程约定](docs/project-conventions.md)给出符号、频谱标度、滤波结构、函数接口、卷积长度和评测口径。
 - [音频与频谱实验](docs/member-1-audio-analysis.md)提供两段参考音频的实测图表、频谱泄漏实验和均衡器输出对比的运行方法。
+- [IIR 滤波器与阶数实验](docs/member-3-iir-design.md)提供三支路 SOS、稳定性与频响验证、成员交接接口和复现实验命令。
 
 ## 模块分工
 
@@ -37,4 +38,4 @@ signals = reference_signals(cfg);
 - [12 月 7–21 日项目执行计划](docs/project-plan-2026-12-07-to-21.md)包含公共参数、每天的交接、七个模块的 MATLAB 操作步骤和验收标准。
 - [GitHub 协作指南](CONTRIBUTING.md)包含接受邀请、创建个人分支、提交代码、发起 Pull Request 和维护者合并的具体步骤。
 
-源码仓库公开可读。组员接受协作邀请后，在个人分支开发并向 `main` 发起 Pull Request。仓库所有者 [@HX-Jan](https://github.com/HX-Jan) 负责审核和合并。当前交付为公共框架和输入数据，滤波器、均衡器界面和完整评测按分工交付。
+源码仓库公开可读。组员接受协作邀请后，在个人分支开发并向 `main` 发起 Pull Request。仓库所有者 [@HX-Jan](https://github.com/HX-Jan) 负责审核和合并。公共框架和参考输入由各模块共用，均衡器界面与完整评测按分工交付。
