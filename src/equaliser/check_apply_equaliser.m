@@ -14,6 +14,8 @@ fprintf('== apply_equaliser 自检（Fs = %d Hz，MATLAB %s）==\n', ...
 nFIR = cfg.fir.baselineOrder;
 h1 = fir1(nFIR, cfg.crossoverHz(1)  /(cfg.fsHz/2), hamming(nFIR+1));
 h2 = fir1(nFIR, cfg.crossoverHz(2)  /(cfg.fsHz/2), hamming(nFIR+1));
+h1 = h1(:);
+h2 = h2(:);
 delta = zeros(nFIR+1,1); delta(nFIR/2+1) = 1;
 bankFIR.low = h1; bankFIR.mid = h2-h1; bankFIR.high = delta-h2;
 bankFIR.delay = nFIR/2;
@@ -46,6 +48,13 @@ errI = max(abs(yI - x));
 assert(errI <= cfg.eval.flatErrorLimit, 'IIR 全平误差 %.3e 超过限值', errI);
 fprintf('[通过] IIR 全平 = 输入，     误差 %.2e <= %.0e\n', errI, cfg.eval.flatErrorLimit);
 
+% 短输入的零填充应截断到输入长度。
+shortX = x(1:2);
+[yShort, shortInfo] = apply_equaliser(shortX, [0 0 0], 'fir', bankFIR);
+assert(isequal(yShort,zeros(size(shortX))) && shortInfo.peakAbs == 0, ...
+       'FIR 短输入时的等长延迟输出不正确。');
+fprintf('[通过] FIR 短输入保持等长。\n');
+
 % ---------- 2. P1–P4 在三个验收频点方向正确 ----------
 for p = 1:numel(cfg.presetNames)
     gDb = cfg.presetsDb(p,:);
@@ -58,11 +67,11 @@ end
 % ---------- 3. 削波压力例（cfg.stress：100 Hz、峰值 0.95、低音 +12 dB） ----------
 sigs = reference_signals(cfg);
 [yc, infoC] = apply_equaliser(sigs.stressTone, cfg.stress.gainDb, 'fir', bankFIR);
-assert(infoC.nOver > 0, '压力例未出现超 1 样点，检查输入峰值是否为 0.95');
+assert(infoC.numOverFullScale > 0, '压力例未出现超 1 样点，检查输入峰值是否为 0.95');
 fprintf('[通过] 削波压力例：峰值 %.3f，超 1 样点 %d 个（供削波演示/余量处理）\n', ...
-        infoC.peak, infoC.nOver);
+        infoC.peakAbs, infoC.numOverFullScale);
 % 余量处理演示：整段等比缩到 0.99
-yMargin = yc * min(1, cfg.audio.playbackPeakLimit / infoC.peak);
+yMargin = yc * min(1, cfg.audio.playbackPeakLimit / infoC.peakAbs);
 fprintf('       余量处理后峰值 %.3f（原始数值评测仍用处理函数输出 yc）\n', max(abs(yMargin)));
 
 fprintf('== 全部自检通过 ==\n');

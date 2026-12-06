@@ -30,8 +30,8 @@ function [y, info] = apply_equaliser(x, gainDb, mode, bank)
 %     [y, info] = apply_equaliser(x, [6 -3 3], 'fir', bankFIR);
 
 % ---------- 输入检查 ----------
-validateattributes(x, {'double'}, {'column','nonempty'}, mfilename, 'x');
-validateattributes(gainDb, {'double'}, {'vector','numel',3}, mfilename, 'gainDb');
+validateattributes(x, {'double'}, {'real','finite','column','nonempty'}, mfilename, 'x');
+validateattributes(gainDb, {'double'}, {'real','finite','vector','numel',3}, mfilename, 'gainDb');
 mode = lower(mode);
 if ~any(strcmp(mode, {'fir','iir'}))
     error('apply_equaliser:BadMode', 'mode 必须是 ''fir'' 或 ''iir''。');
@@ -46,10 +46,11 @@ info = struct('mode', mode, 'gainDb', gainDb(:).', 'gains', g);
 switch mode
     case 'fir'
         D = bank.delay;
-        if ~isscalar(D) || D < 0 || mod(D,1) ~= 0
+        if ~isnumeric(D) || ~isscalar(D) || ~isreal(D) || ~isfinite(D) || D < 0 || mod(D,1) ~= 0
             error('apply_equaliser:BadDelay', 'FIR bank.delay 必须是非负整数样点。');
         end
-        xRef = [zeros(D,1); x(1:end-D)];    % 延迟参考支路，与 FIR 分支对齐
+        referenceDelay = min(D,N);
+        xRef = [zeros(referenceDelay,1); x(1:N-referenceDelay)];
 
         [yLow , info.convMethod] = fir_branch(x, bank.low );
         [yMid , ~               ] = fir_branch(x, bank.mid );
@@ -71,12 +72,16 @@ end
 y = xRef + (g(1)-1)*yLow + (g(2)-1)*yMid + (g(3)-1)*yHigh;
 y = y(:);
 
-info.peak  = max(abs(y));
-info.nOver = nnz(abs(y) > 1);
+info.peakAbs = max(abs(y));
+info.numOverFullScale = nnz(abs(y) > 1);
+% Retain the field names used in the first integration version.
+info.peak = info.peakAbs;
+info.nOver = info.numOverFullScale;
 end
 
 function [yb, method] = fir_branch(x, h)
 % FIR 分支：优先成员 5 的 conv_fft，未就绪时退回 conv（第 7–8 日临时口径）
+validateattributes(h, {'double'}, {'real','finite','vector','nonempty'});
 N = numel(x);
 if exist('conv_fft', 'file') == 2
     yc = conv_fft(x, h(:));
