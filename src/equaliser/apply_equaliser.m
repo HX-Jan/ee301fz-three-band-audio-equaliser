@@ -1,0 +1,99 @@
+function [y, info] = apply_equaliser(x, gainDb, mode, bank)
+%APPLY_EQUALISER 三频段音频均衡器核心处理函数（成员 6：整机、控件和演示）
+%   [y, info] = apply_equaliser(x, gainDb, mode, bank)
+%
+%   输入
+%     x      : double 列向量，48 kHz 单声道音频
+%     gainDb : [低, 中, 高] 三段增益，单位 dB（-12..+12，步长 1）
+%     mode   : 'fir' 或 'iir'
+%     bank   : 'fir' → 成员 2 的 design_fir_bank 输出
+%              （bank.low/mid/high 为系数列向量，bank.delay 为整数样点）
+%              'iir' → 成员 3 的 design_iir_bank 输出
+%              （bank.low/mid/high 各含 sos、gain、z、p 字段）
+%
+%   输出
+%     y      : 因果等长输出。不额外调整电平，可能超过 1，
+%              余量处理由界面/导出负责（计划约定）
+%     info   : 结构体，含 mode、gainDb、线性增益、峰值、超 1 样点数、卷积方式
+%
+%   组合公式（与计划一致）：
+%     y = x_ref + (gLow-1)*yLow + (gMid-1)*yMid + (gHigh-1)*yHigh
+%   FIR 时 x_ref 为延迟 D=order/2 的输入，与三个 FIR 分支对齐；
+%   IIR 时 x_ref = x。
+%
+%   全设为 0 dB 时：FIR 输出 = 延迟后的输入，IIR 输出 = 输入。
+%
+%   示例：
+%     cfg = project_config();                                  % 成员 7
+%     bankFIR = design_fir_bank(cfg, 512, 'hamming');          % 成员 2
+%     bankIIR = design_iir_bank(cfg, 2);                       % 成员 3
+%     [y, info] = apply_equaliser(x, [6 -3 3], 'fir', bankFIR);
+
+% ---------- 输入检查 ----------
+validateattributes(x, {'double'}, {'real','finite','column','nonempty'}, mfilename, 'x');
+validateattributes(gainDb, {'double'}, {'real','finite','vector','numel',3}, mfilename, 'gainDb');
+mode = lower(mode);
+if ~any(strcmp(mode, {'fir','iir'}))
+    error('apply_equaliser:BadMode', 'mode 必须是 ''fir'' 或 ''iir''。');
+end
+
+x  = x(:);
+N  = numel(x);
+g  = 10.^(gainDb/20);          % dB → 线性幅度增益（低/中/高）
+info = struct('mode', mode, 'gainDb', gainDb(:).', 'gains', g);
+
+% ---------- 三个分支 + 参考支路 ----------
+switch mode
+    case 'fir'
+        D = bank.delay;
+        if ~isnumeric(D) || ~isscalar(D) || ~isreal(D) || ~isfinite(D) || D < 0 || mod(D,1) ~= 0
+            error('apply_equaliser:BadDelay', 'FIR bank.delay 必须是非负整数样点。');
+        end
+        referenceDelay = min(D,N);
+        xRef = [zeros(referenceDelay,1); x(1:N-referenceDelay)];
+
+        [yLow , info.convMethod] = fir_branch(x, bank.low );
+        [yMid , ~               ] = fir_branch(x, bank.mid );
+        [yHigh, ~               ] = fir_branch(x, bank.high);
+        info.delayApplied = D;
+        info.xRef = 'delayed input (D = order/2)';
+
+    case 'iir'
+        xRef = x;
+        yLow  = iir_branch(x, bank.low );
+        yMid  = iir_branch(x, bank.mid );
+        yHigh = iir_branch(x, bank.high);
+        info.convMethod = 'sosfilt (成员3)';
+        info.delayApplied = 0;
+        info.xRef = 'input';
+end
+
+% ---------- 三路组合 ----------
+y = xRef + (g(1)-1)*yLow + (g(2)-1)*yMid + (g(3)-1)*yHigh;
+y = y(:);
+
+info.peakAbs = max(abs(y));
+info.numOverFullScale = nnz(abs(y) > 1);
+% Retain the field names used in the first integration version.
+info.peak = info.peakAbs;
+info.nOver = info.numOverFullScale;
+end
+
+function [yb, method] = fir_branch(x, h)
+% FIR 分支：优先成员 5 的 conv_fft，未就绪时退回 conv（第 7–8 日临时口径）
+validateattributes(h, {'double'}, {'real','finite','vector','nonempty'});
+N = numel(x);
+if exist('conv_fft', 'file') == 2
+    yc = conv_fft(x, h(:));
+    method = 'conv_fft (成员5)';
+else
+    yc = conv(x, h(:));
+    method = 'conv (临时回退)';
+end
+yb = yc(1:N);                 % 因果等长：保留前 N 点
+end
+
+function yb = iir_branch(x, branch)
+% IIR 分支：成员 3 口径 gain * sosfilt(sos, x)，计入 SOS 整体增益
+yb = branch.gain * sosfilt(branch.sos, x);
+end
