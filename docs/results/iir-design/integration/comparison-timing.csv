@@ -1,0 +1,5 @@
+Audio,Preset,Mode,FilterSource,Implementation,Samples,Seconds
+speech,P4,fir,reference Hamming FIR,conv (临时回退),480000,0.0296684968125
+speech,P4,iir,team IIR module,sosfilt (成员3),480000,0.00806016347916667
+music,P4,fir,reference Hamming FIR,conv (临时回退),480000,0.0282434551458333
+music,P4,iir,team IIR module,sosfilt (成员3),480000,0.00796358014583333
