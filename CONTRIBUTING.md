@@ -26,7 +26,7 @@ git status --short --branch
 ## 3. 在 MATLAB 验证后提交代码
 
 1. 在自己的模块目录写代码。打开 MATLAB，把当前文件夹设为仓库根目录。
-2. 用 `ver` 确认 Signal Processing Toolbox 已安装，再运行 `addpath(genpath('src'))`。按执行计划运行模块入口，记录输入、参数、关键输出和误差。
+2. 用 `ver` 确认 Signal Processing Toolbox 已安装，再运行 `cfg = setup_project(); check_project_setup();`。按执行计划运行模块入口，记录输入、参数、关键输出和误差。共享参数、符号和测量口径见[工程约定](docs/project-conventions.md)。
 3. 查看工作区改动，只暂存本次模块需要的文件。音频素材随提交提供出处和可公开使用的依据。课程手册、含个人信息的报告和账号凭据保存在各自的本地资料目录。
 
 ```powershell

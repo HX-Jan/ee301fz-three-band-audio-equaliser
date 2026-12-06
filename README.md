@@ -2,6 +2,23 @@
 
 **FIR and IIR Three-Band Audio Equaliser** 是 EE301FZ 小组项目。项目使用 MATLAB 实现低音、中音和高音可独立调节的 FIR 与 IIR 均衡器，用语音和音乐对比两套实现的频率响应、计算开销与延迟，并提供交互演示。
 
+## MATLAB 快速开始
+
+将 MATLAB 当前文件夹设为仓库根目录，然后运行以下命令。基础自检使用 MATLAB，设计滤波器和重采样需要 Signal Processing Toolbox。
+
+```matlab
+cfg = setup_project();
+check_project_setup();
+[speech, fsHz] = load_reference_audio(cfg, 'speech');
+[music, ~] = load_reference_audio(cfg, 'music');
+signals = reference_signals(cfg);
+```
+
+看到 `Foundation checks passed.` 后，即可使用相同的语音、音乐和测试序列开发各模块。两段 WAV 均为 48 kHz、单声道、10 秒，来源和重制方式见 [参考音频](assets/audio/README.md)。
+
+- [公共配置](src/evaluation/project_config.m)提供采样率、分界频率、预设、候选参数和验收阈值。模块从 `cfg` 读取这些约定。
+- [工程约定](docs/project-conventions.md)给出符号、频谱标度、滤波结构、函数接口、卷积长度和评测口径。
+
 ## 模块分工
 
 | 成员 | 目录 | 交付内容 |
@@ -19,4 +36,4 @@
 - [12 月 7–21 日项目执行计划](docs/project-plan-2026-12-07-to-21.md)包含公共参数、每天的交接、七个模块的 MATLAB 操作步骤和验收标准。
 - [GitHub 协作指南](CONTRIBUTING.md)包含接受邀请、创建个人分支、提交代码、发起 Pull Request 和维护者合并的具体步骤。
 
-源码仓库公开可读。组员接受协作邀请后，在个人分支开发并向 `main` 发起 Pull Request。仓库所有者 [@HX-Jan](https://github.com/HX-Jan) 负责审核和合并。七个模块的目录已建立，MATLAB 代码按执行计划交付。
+源码仓库公开可读。组员接受协作邀请后，在个人分支开发并向 `main` 发起 Pull Request。仓库所有者 [@HX-Jan](https://github.com/HX-Jan) 负责审核和合并。当前交付为公共框架和输入数据，滤波器、均衡器界面和完整评测按分工交付。
