@@ -14,18 +14,9 @@
 | 6 | [`src/equaliser/`](src/equaliser/) | 三频段组合、增益控制、削波实验和交互演示 |
 | 7 | [`src/evaluation/`](src/evaluation/) | 公共评测、频响误差、延迟、计时和参数选择 |
 
-## 开始协作
+## 执行计划与协作
 
-获得仓库权限后，克隆仓库并创建自己的分支。
+- [12 月 7–21 日项目执行计划](docs/project-plan-2026-12-07-to-21.md)包含公共参数、每天的交接、七个模块的 MATLAB 操作步骤和验收标准。
+- [GitHub 协作指南](CONTRIBUTING.md)包含接受邀请、创建个人分支、提交代码、发起 Pull Request 和维护者合并的具体步骤。
 
-```sh
-git clone https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git
-cd ee301fz-three-band-audio-equaliser
-git switch -c member-1/audio-analysis
-```
-
-把最后一行的分支名换成你的成员编号和模块。将 MATLAB 代码放在对应目录。每次交付注明运行入口、所需工具箱、测试输入和复现实验的步骤。推送分支后，向 `main` 发起 Pull Request。
-
-成员 4 和 5 使用同一组输入与 FIR 系数，比较完整线性卷积输出。成员 2、3、6 和 7 共享采样率、频段边界和增益预设，便于联调和比较。
-
-当前仓库处于初始化阶段。七个模块的目录已就绪，MATLAB 代码将按分工提交。
+源码仓库公开可读。组员接受协作邀请后，在个人分支开发并向 `main` 发起 Pull Request。仓库所有者 [@HX-Jan](https://github.com/HX-Jan) 负责审核和合并。七个模块的目录已建立，MATLAB 代码按执行计划交付。
