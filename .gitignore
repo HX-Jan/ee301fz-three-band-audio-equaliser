@@ -1,0 +1,13 @@
+# Local course material
+/EE301FZ Group Project Handbook (2026-27) (1).pdf
+
+# MATLAB cache and editor backups
+slprj/
+codegen/
+*.slxc
+*.asv
+*.m~
+
+# Operating system metadata
+Thumbs.db
+.DS_Store
