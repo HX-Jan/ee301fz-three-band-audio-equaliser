@@ -18,6 +18,7 @@ signals = reference_signals(cfg);
 
 - [公共配置](src/evaluation/project_config.m)提供采样率、分界频率、预设、候选参数和验收阈值。模块从 `cfg` 读取这些约定。
 - [工程约定](docs/project-conventions.md)给出符号、频谱标度、滤波结构、函数接口、卷积长度和评测口径。
+- [音频与频谱实验](docs/member-1-audio-analysis.md)提供两段参考音频的实测图表、频谱泄漏实验和均衡器输出对比的运行方法。
 
 ## 模块分工
 
