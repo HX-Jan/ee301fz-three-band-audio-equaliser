@@ -1,0 +1,26 @@
+[
+  {
+    "candidate": "Hamming 256",
+    "max_coefficient_error": 4.3021142204224816e-16,
+    "tolerance": 1e-12,
+    "pass": true
+  },
+  {
+    "candidate": "Hamming 512",
+    "max_coefficient_error": 2.914335439641036e-16,
+    "tolerance": 1e-12,
+    "pass": true
+  },
+  {
+    "candidate": "Hamming 1024",
+    "max_coefficient_error": 4.579669976578771e-16,
+    "tolerance": 1e-12,
+    "pass": true
+  },
+  {
+    "candidate": "Hann 512",
+    "max_coefficient_error": 4.0245584642661925e-16,
+    "tolerance": 1e-12,
+    "pass": true
+  }
+]

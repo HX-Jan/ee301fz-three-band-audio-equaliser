@@ -1,0 +1,12 @@
+{
+  "base_main": "f51f6840b7a4c0c90ecb3621f4bde9aa392f5f52",
+  "audio": {
+    "speech": "fd63f9e646f46b731cec786fb7ab9c266da79f1734cdeca7b3d2329bdaf333eb",
+    "music": "b86ee784e68325285da65fcd8bf29644dc74b6d90a03c61212f725240a577200"
+  },
+  "MATLAB": "R2025b Update 5",
+  "SignalProcessingToolbox": "25.2",
+  "member": 2,
+  "integration_cases": 100,
+  "convolution_path": "conv (temporary fallback; member 5 conv_fft absent)"
+}
