@@ -45,18 +45,44 @@ F. J. Harris 的窗函数综述讨论了主瓣宽度、旁瓣和弱分量检测�
 
 ## 均衡器输出对比
 
-`compare_reference_audio` 接收等长的 FIR、IIR 原始输出及 FIR 延迟样点数，自动对齐同一输入时段并导出原音与两路处理后的波形和频谱。只在绘图时补偿 FIR 的共同延迟，三条曲线使用相同的窗和幅度标度。接口已用已知延迟的测试信号核验。下例在整机模块合入后运行，语音用 P2（中频衰减），音乐用 P1（低频增强）。
+`run_audio_comparisons` 接收两套滤波器系数，批量运行语音 P2（中频 −6 dB）和音乐 P1（低频 +6 dB）。每张图比较原音、FIR 和 IIR 的波形及单边幅度谱。三条曲线统一取 2.0–3.0 s、周期型 Hann 窗、65536 点 FFT。FIR 曲线补偿滤波器组的共同延迟。
+
+指标表的频段变化使用相同对齐帧的功率比 `10*log10(Pout/Pin)`。低、中、高三个频段使用公共分界频率。整段峰值及超满刻度样点数从处理函数的原始输出读取，用于核对试听余量。
+
+### 正式系数联调
 
 ```matlab
 cfg = setup_project();
 firBank = design_fir_bank(cfg, cfg.fir.baselineOrder, cfg.fir.baselineWindow);
 iirBank = design_iir_bank(cfg, cfg.iir.baselinePrototypeOrder);
-
-x = load_reference_audio(cfg, 'speech');
-gainDb = cfg.presetsDb(strcmp(cfg.presetNames, 'P2'), :);
-yFir = apply_equaliser(x, gainDb, 'fir', firBank);
-yIir = apply_equaliser(x, gainDb, 'iir', iirBank);
-compare_reference_audio('speech', 'P2', yFir, yIir, firBank.delay);
+[figurePaths, metrics] = run_audio_comparisons(firBank, iirBank);
 ```
 
-音乐对比时，将上述 `speech` 改为 `music`，`P2` 改为 `P1`。将输出图中观察到的调节方向与组员 7 的整机频响数据一起用于最终报告。
+整机函数和滤波器设计模块合入后，可从仓库根目录运行上述命令。组内选定最终系数后，可直接传入对应的两个 `bank`。正式结果输出到 `docs/results/audio-analysis/equaliser-comparison/`，包含两张 PNG 和一张 CSV。
+
+### 整机核心联调预览
+
+预览使用组员 6 在 PR #5 提供的整机核心，固定源提交 `f63621b`。系数由 [预览脚本](results/audio-analysis/integration-preview/run_audio_integration_preview.m) 按公共参数生成，包括 512 阶 Hamming 窗 FIR 和 2 阶原型 Butterworth IIR。本次 FIR 走整机核心的内置 `conv` 路径。正式结果使用两个滤波器模块交付的系数重新生成。[整机核心提交](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/commit/f63621b6ae138df0d50b60961a946e3fd09fa449)
+
+| 参考音频和预设 | 测量频段 | FIR 功率变化 | IIR 功率变化 |
+| --- | --- | ---: | ---: |
+| 语音 P2（中频 −6 dB） | 中频 | −5.64 dB | −3.27 dB |
+| 音乐 P1（低频 +6 dB） | 低频 | +5.91 dB | +5.64 dB |
+
+两种处理的目标频段都按预设方向变化。表中的变化是该音频片段在整个频段上的功率比，受片段频谱、频段交界和滤波器响应共同影响。四组原始输出均没有绝对值超过 1 的样点。在 MATLAB R2024b 完成此轮联调，同时复测了原始音频频谱数据。[语音预览图](results/audio-analysis/integration-preview/speech-p2-equaliser-comparison.png) · [音乐预览图](results/audio-analysis/integration-preview/music-p1-equaliser-comparison.png) · [完整数据](results/audio-analysis/integration-preview/comparison-metrics.csv)
+
+复现预览时，在项目根目录用 PowerShell 检出该核心。
+
+```powershell
+git fetch origin refs/pull/5/head
+git worktree add --detach ../ee301fz-core-preview f63621b6ae138df0d50b60961a946e3fd09fa449
+```
+
+在项目根目录打开 MATLAB，运行：
+
+```matlab
+cfg = setup_project();
+addpath(fullfile(fileparts(cfg.root),'ee301fz-core-preview','src','equaliser'));
+addpath(fullfile(cfg.root,'docs','results','audio-analysis','integration-preview'));
+[figurePaths, metrics] = run_audio_integration_preview();
+```

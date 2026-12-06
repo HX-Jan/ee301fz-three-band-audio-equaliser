@@ -56,11 +56,8 @@ for i = 1:numel(names)
     title(ax,labels{i});
     grid(ax,'on');
 
-    [psd,fPsd] = periodogram(frame, window, fftLength, fsHz);
-    low = fPsd < cfg.crossoverHz(1);
-    high = fPsd >= cfg.crossoverHz(2);
-    bandShare = 100 * [sum(psd(low)), sum(psd(~low & ~high)), ...
-        sum(psd(high))] / sum(psd);
+    bandPowers = audio_band_powers(frame, fsHz, window, fftLength, cfg.crossoverHz);
+    bandShare = 100 * bandPowers / sum(bandPowers);
     stats(i,:) = [numel(x)/fsHz, max(abs(x)), sqrt(mean(x.^2)), ...
         sqrt(mean(frame.^2)), bandShare];
 end
