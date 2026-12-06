@@ -1,0 +1,43 @@
+{
+  "runtime": {
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1"
+  },
+  "config_file": "src/evaluation/project_config.m",
+  "config_sha256": "6901d407cd9c86a362c9bca6ca4d99ce5fce46c13713719c70aaee664fee4391",
+  "sample_rate_hz": 48000,
+  "evaluation_grid_points": 4101,
+  "baseline_prototype_order": 2,
+  "crossovers_hz": [
+    250.0,
+    2500.0
+  ],
+  "anchor_frequencies_hz": [
+    100.0,
+    1000.0,
+    6000.0
+  ],
+  "maximum_preset_anchor_error_db": 1.5,
+  "group_delay_mask_below_db": -60.0,
+  "inputs": {
+    "speech": {
+      "file": "assets/audio/speech.wav",
+      "sha256": "fd63f9e646f46b731cec786fb7ab9c266da79f1734cdeca7b3d2329bdaf333eb",
+      "samples": 480000,
+      "input_peak": 0.5
+    },
+    "music": {
+      "file": "assets/audio/music.wav",
+      "sha256": "b86ee784e68325285da65fcd8bf29644dc74b6d90a03c61212f725240a577200",
+      "samples": 480000,
+      "input_peak": 0.5
+    }
+  },
+  "sos_convention": "gain * sosfilt(zpk2sos(z, p, 1, pairing=nearest), x), gain applied once per branch. Section ordering can vary by backend.",
+  "tone_measurement": "Separate 2 s sine per anchor at peak 0.5. First second discarded. Second second fit against sine and cosine at known frequency.",
+  "core_mean": "Unweighted mean across points in the shared logarithmic grid that lie within each core interval.",
+  "transition_extrema": "Observed grid extrema in each one-third octave interval on either side of each crossover.",
+  "group_delay": "Negative derivative of unwrapped phase versus radians per sample. Grid points below configured magnitude threshold are blank.",
+  "flat_error_limit": 1e-10
+}
