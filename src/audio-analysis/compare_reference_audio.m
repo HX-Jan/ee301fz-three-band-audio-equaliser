@@ -1,5 +1,6 @@
-function figurePath = compare_reference_audio(kind, preset, yFir, yIir, firDelaySamples, outputDir)
+function [figurePath, bandChangesDb] = compare_reference_audio(kind, preset, yFir, yIir, firDelaySamples, outputDir)
 %COMPARE_REFERENCE_AUDIO Export a matched original/FIR/IIR comparison.
+% bandChangesDb has FIR and IIR rows, each measured against the original.
 cfg = project_config();
 kind = validatestring(kind, {'speech','music'});
 preset = validatestring(preset, cfg.presetNames);
@@ -18,6 +19,10 @@ idx = analysis_frame_indices(numel(x)-firDelaySamples, fsHz);
 frames = [x(idx), yFir(idx+firDelaySamples), yIir(idx)];
 window = hann(numel(idx),'periodic');
 fftLength = 2^nextpow2(numel(idx));
+if nargout > 1
+    bandPowers = audio_band_powers(frames, fsHz, window, fftLength, cfg.crossoverHz);
+    bandChangesDb = pow2db(bandPowers(2:3,:) ./ bandPowers(1,:));
+end
 timeSec = (idx-1) / fsHz;
 labels = {'Original','FIR, delay aligned','IIR'};
 gainDb = cfg.presetsDb(strcmp(preset,cfg.presetNames),:);
@@ -52,6 +57,7 @@ for i = 1:size(frames,2)
 end
 set(ax,'XScale','log');
 xlim(ax,[20 20000]);
+xline(ax,cfg.crossoverHz,':','HandleVisibility','off');
 xlabel(ax,'Frequency (Hz)');
 ylabel(ax,'Peak amplitude (dBFS)');
 legend(ax,labels,'Location','best');
