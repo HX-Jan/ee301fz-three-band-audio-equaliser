@@ -1,0 +1,8 @@
+Mode,WindowName,Order,FlatMaxErrorSpeech,FlatMaxErrorMusic,FiniteImpulse,AcceptancePassed
+fir,hamming,256,0.0,0.0,True,1
+fir,hamming,512,0.0,0.0,True,1
+fir,hamming,1024,0.0,0.0,True,1
+fir,hann,512,0.0,0.0,True,1
+iir,,2,0.0,0.0,True,1
+iir,,3,0.0,0.0,True,1
+iir,,4,0.0,0.0,True,1

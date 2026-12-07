@@ -1,0 +1,51 @@
+{
+  "runtime": {
+    "python": "3.14.6",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0"
+  },
+  "config_file": "src/evaluation/project_config.m",
+  "config_sha256": "a852e967d32c9a9b49509348704b066ab6bad921803a833a3dfcf3fec08d565b",
+  "inputs": {
+    "speech": {
+      "file": "assets/audio/speech.wav",
+      "sha256": "fd63f9e646f46b731cec786fb7ab9c266da79f1734cdeca7b3d2329bdaf333eb",
+      "samples": 480000
+    },
+    "music": {
+      "file": "assets/audio/music.wav",
+      "sha256": "b86ee784e68325285da65fcd8bf29644dc74b6d90a03c61212f725240a577200",
+      "samples": 480000
+    }
+  },
+  "sample_rate_hz": 48000,
+  "evaluation_grid_points": 4101,
+  "crossovers_hz": [
+    250.0,
+    2500.0
+  ],
+  "anchor_frequencies_hz": [
+    100.0,
+    1000.0,
+    6000.0
+  ],
+  "maximum_preset_anchor_error_db": 1.5,
+  "flat_error_limit": 1e-10,
+  "group_delay_mask_below_db": -60.0,
+  "fir_orders": [
+    256,
+    512,
+    1024
+  ],
+  "fir_baseline_window": "hamming",
+  "iir_prototype_orders": [
+    2,
+    3,
+    4
+  ],
+  "note": "SOS section pairing/ordering may differ from MATLAB zp2sos; compare complex responses, poles and outputs, not SOS rows. Timing is intentionally not recomputed here (machine-specific, owned by run_evaluation.m).",
+  "agreement_with_matlab": {
+    "matched_rows": 105,
+    "max_measured_db_diff": 1.829647544582258e-13
+  }
+}
