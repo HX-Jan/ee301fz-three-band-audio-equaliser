@@ -39,3 +39,7 @@ signals = reference_signals(cfg);
 - [GitHub 协作指南](CONTRIBUTING.md)包含接受邀请、创建个人分支、提交代码、发起 Pull Request 和维护者合并的具体步骤。
 
 源码仓库公开可读。组员接受协作邀请后，在个人分支开发并向 `main` 发起 Pull Request。仓库所有者 [@HX-Jan](https://github.com/HX-Jan) 负责审核和合并。公共框架和参考输入由各模块共用，均衡器界面与完整评测按分工交付。
+
+## 成员2：FIR设计与验证
+
+运行 `run_member2` 完成公共配置下的候选扫描、公共音频验证及真实整机接口检查。设计接口为 `design_fir_bank(cfg, order, windowName)`。详见 [成员2交付说明](docs/member-2-fir-design.md)。
