@@ -49,16 +49,42 @@ F. J. Harris 的窗函数综述讨论了主瓣宽度、旁瓣和弱分量检测�
 
 指标表的频段变化使用相同对齐帧的功率比 `10*log10(Pout/Pin)`。低、中、高三个频段使用公共分界频率。整段峰值及超满刻度样点数从处理函数的原始输出读取，用于核对试听余量。
 
-### 正式系数联调
+### 推荐候选的实录对比
+
+复测使用 [成员 7 的推荐候选](member-7-evaluation.md#验收与选型结果)，即 512 阶 Hamming FIR 和 2 阶原型 Butterworth IIR。结果基于主分支提交 `d8bc4ab`，在 MATLAB R2024b Update 3 和 Signal Processing Toolbox 24.2 生成。FIR 走成员 5 的 `conv_fft`，IIR 走带整体增益的 SOS 实现。FIR 绘图与频段测量补偿 256 个样点（约 5.33 ms），IIR 使用原时间索引。
+
+| 参考音频和预设 | 测量频段 | FIR 功率变化 | IIR 功率变化 |
+| --- | --- | ---: | ---: |
+| 语音 P2（中频 −6 dB） | 中频 | −5.64 dB | −3.27 dB |
+| 音乐 P1（低频 +6 dB） | 低频 | +5.91 dB | +5.64 dB |
+
+![语音 P2 的原音、FIR 和 IIR 对比](results/audio-analysis/equaliser-comparison/speech-p2-equaliser-comparison.png)
+
+![音乐 P1 的原音、FIR 和 IIR 对比](results/audio-analysis/equaliser-comparison/music-p1-equaliser-comparison.png)
+
+四组 10 秒原始输出峰值中的最大值为 0.81144，超满刻度样点数均为 0。语音中频衰减和音乐低频提升均符合预设方向。频段积分实测值受片段自身的能量分布、交界附近的响应及支路叠加影响。验收频点增益请查阅成员 7 的评测表。[完整测量数据](results/audio-analysis/equaliser-comparison/comparison-metrics.csv) · [频点评测](results/evaluation/matlab/anchor-gains.csv) · [英文报告小节](member-1/report-section-en.md)
+
+在仓库根目录打开 MATLAB，运行以下命令复现。两张 PNG 和一张 CSV 会写入 `docs/results/audio-analysis/equaliser-comparison/`。如需保留现有结果，给 `run_audio_comparisons` 传入第三个参数指定输出目录。
 
 ```matlab
 cfg = setup_project();
+check_project_setup();
 firBank = design_fir_bank(cfg, cfg.fir.baselineOrder, cfg.fir.baselineWindow);
 iirBank = design_iir_bank(cfg, cfg.iir.baselinePrototypeOrder);
 [figurePaths, metrics] = run_audio_comparisons(firBank, iirBank);
 ```
 
-整机函数和滤波器设计模块合入后，可从仓库根目录运行上述命令。组内选定最终系数后，可直接传入对应的两个 `bank`。正式结果输出到 `docs/results/audio-analysis/equaliser-comparison/`，包含两张 PNG 和一张 CSV。
+复测同时核对了三个基础频谱 CSV 和两段公共 WAV 的 SHA-256。两案例中，FIR 与 MATLAB `conv` 的输出最大逐点差为 8.88×10⁻¹⁶，IIR 与逐节 `filter` 的最大逐点差为 2.06×10⁻¹⁴，频段功率变化与直接求和单边 FFT 功率的最大差为 2.31×10⁻¹⁴ dB。
+
+### 演示与个人答辩
+
+录制对照时，先用语音 P2，再用音乐 P1。每组依次播放 2.0–3.0 s 对应的原音、延迟对齐后的 FIR 输出和同一时间索引的 IIR 输出。保持设备音量一致，如需留播放余量，对同组的三个片段使用同一缩放系数。画面上显示三个版本、预设和时间区间。报告中的原始功率比沿用未缩放数据。
+
+- **FFT 横轴为什么能用 Hz？** K 点 FFT 把采样频率等分成 K 份。第 k 个格对应 k Fs/K Hz，本次音频频谱的绘图间隔约 0.732 Hz。
+- **为什么 997 Hz 会泄漏？** 0.1 秒内是 99.7 个周期，按 DFT 的周期延拓拼接时边界不连续，能量分散到多个格。1000 Hz 在同样时长内是 100 个周期，正好落到一个格。
+- **为什么用 Hann 窗？** 它降低旁瓣，有利于观察强分量附近的弱成分，同时让主瓣变宽。图 B 展示这个代价，图 C 展示延长实际记录后主瓣变窄。
+- **为什么补了零还要延长记录？** 补零让频响取样更密。延长实际记录才增加观测信息，图 C 的两条曲线使用相同 FFT 长度仍能看到不同峰宽。
+- **为什么语音 IIR 测得约 −3.27 dB？** 这里对语音实际占据的整个中频区间做功率积分。中频分支的响应随频率变化，靠近分界的语音能量受到的衰减与代表频点上的标称 −6 dB 有差别。
 
 ### 整机核心联调预览
 
