@@ -1,5 +1,7 @@
 # 成员 3｜IIR 三频段滤波与稳定性
 
+[整机复跑、选型交接与两分钟答辩](member-3-iir-closeout.md)
+
 ## 运行和交接
 
 在仓库根目录打开带 Signal Processing Toolbox 的 MATLAB。
