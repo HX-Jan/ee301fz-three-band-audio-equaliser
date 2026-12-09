@@ -1,6 +1,7 @@
-function [figurePath, bandChangesDb] = compare_reference_audio(kind, preset, yFir, yIir, firDelaySamples, outputDir)
+function [figurePath, bandChangesDb, frames] = compare_reference_audio(kind, preset, yFir, yIir, firDelaySamples, outputDir)
 %COMPARE_REFERENCE_AUDIO Export a matched original/FIR/IIR comparison.
 % bandChangesDb has FIR and IIR rows, each measured against the original.
+% frames contains the original, delay-aligned FIR and IIR columns shown in the plot.
 cfg = project_config();
 kind = validatestring(kind, {'speech','music'});
 preset = validatestring(preset, cfg.presetNames);
