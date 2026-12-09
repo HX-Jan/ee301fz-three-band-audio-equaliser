@@ -78,7 +78,20 @@ iirBank = design_iir_bank(cfg, cfg.iir.baselinePrototypeOrder);
 
 ### 演示与个人答辩
 
-录制对照时，先用语音 P2，再用音乐 P1。每组依次播放 2.0–3.0 s 对应的原音、延迟对齐后的 FIR 输出和同一时间索引的 IIR 输出。保持设备音量一致，如需留播放余量，对同组的三个片段使用同一缩放系数。画面上显示三个版本、预设和时间区间。报告中的原始功率比沿用未缩放数据。
+从仓库根目录运行下面的命令，导出录屏或试听可直接使用的 WAV。
+
+```matlab
+cfg = setup_project();
+firBank = design_fir_bank(cfg, cfg.fir.baselineOrder, cfg.fir.baselineWindow);
+iirBank = design_iir_bank(cfg, cfg.iir.baselinePrototypeOrder);
+outputDir = fullfile(tempdir, 'ee301fz-audio-review');
+run_audio_comparisons(firBank, iirBank, outputDir, true);
+disp(fullfile(outputDir, 'listening'));
+```
+
+打开 MATLAB 打印的目录。每个案例有原音、FIR、IIR 三个 WAV，文件名分别以 `-original`、`-fir`、`-iir` 结尾。六个文件都是 48 kHz、单声道、16-bit PCM、1 秒，样点取自图中的同一段 2.0–3.0 s。FIR 已按固定延迟对齐。若一组三个片段中的最高峰值超过 0.99，三段乘同一个系数。`clip-info.csv` 记录缩放前峰值和实际倍率。报告的功率比和整段峰值继续使用未缩放数据。
+
+录屏前先播放语音 P2，再播放音乐 P1。每组可依次播原音、FIR、IIR，试听时可交换 FIR 和 IIR 的顺序。设备音量保持一致，画面标明版本、预设和片段区间。异机验收时从干净克隆运行同样的命令，确认能加载六个片段，记录 MATLAB 版本、设备和实际播放情况。
 
 - **FFT 横轴为什么能用 Hz？** K 点 FFT 把采样频率等分成 K 份。第 k 个格对应 k Fs/K Hz，本次音频频谱的绘图间隔约 0.732 Hz。
 - **为什么 997 Hz 会泄漏？** 0.1 秒内是 99.7 个周期，按 DFT 的周期延拓拼接时边界不连续，能量分散到多个格。1000 Hz 在同样时长内是 100 个周期，正好落到一个格。
