@@ -24,7 +24,6 @@ if exportListening
     if ~isfolder(listeningDir)
         mkdir(listeningDir);
     end
-    clipModes = ["original","fir","iir"];
     clipPeaks = zeros(numel(audio),1);
     clipScales = ones(numel(audio),1);
 end
@@ -43,15 +42,8 @@ for i = 1:numel(audio)
         sum(abs(rawOutputs)>1,1).'];
 
     if exportListening
-        clipPeaks(i) = max(abs(frames),[],'all');
-        if clipPeaks(i) > cfg.audio.playbackPeakLimit
-            clipScales(i) = cfg.audio.playbackPeakLimit / clipPeaks(i);
-        end
-        for j = 1:numel(clipModes)
-            filename = sprintf('%s-%s-%s.wav',audio(i),lower(presets(i)),clipModes(j));
-            audiowrite(fullfile(listeningDir,filename), frames(:,j)*clipScales(i), ...
-                cfg.fsHz,'BitsPerSample',cfg.audio.bitsPerSample);
-        end
+        stem = audio(i) + "-" + lower(presets(i));
+        [clipPeaks(i), clipScales(i)] = export_listening_case(cfg, listeningDir, stem, frames);
     end
 end
 
