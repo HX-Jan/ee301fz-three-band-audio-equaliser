@@ -78,6 +78,8 @@ iirBank = design_iir_bank(cfg, cfg.iir.baselinePrototypeOrder);
 
 ### 演示与个人答辩
 
+异机运行、小组 P1–P3 试听顺序和记录表见 [验收说明](member-1/acceptance.md)。
+
 从仓库根目录运行下面的命令，导出录屏或试听可直接使用的 WAV。
 
 ```matlab
