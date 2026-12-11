@@ -1,6 +1,6 @@
 # 评测自动摘要（run_evaluation 生成）
 
-- 时间：2026-12-07 15:59:13
+- 时间：2026-12-11 14:28:52
 - MATLAB：24.2.0.3212159 (R2024b) Update 9；Signal Processing Toolbox：24.2
 - 输入：assets/audio/speech.wav 与 music.wav（各 480000 样点 @ 48000 Hz），已读入内存
 - 计时口径：整机内存输入 → 因果等长输出，预热一次 + timeit 中位数，增益 P4

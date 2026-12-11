@@ -9,7 +9,7 @@ cfg = setup_project();
 results = run_evaluation();      % 全部表格与图写入 docs/results/evaluation/matlab/
 ```
 
-- **给成员 2 和 5**。评测自动探测 `design_fir_bank` 与 `conv_fft`：合并前 FIR 用本文件的参考系数与 `conv` 回退（口径与约定一致），合并后无需改评测代码、重跑 `run_evaluation()` 即自动切换。请把候选阶数（256/512/1024 + 512 阶 hann 对照）的分支系数保持约定接口。
+- **给成员 2 和 5**。评测自动探测 `design_fir_bank` 与 `conv_fft`：两个模块合并后，本次复评已直接采用成员 2 的系数与成员 5 的 FFT 卷积（`candidates.csv` 的 BankSource、`timing.csv` 的 ConvMethod 列可核），评测代码零改动。
 - **给成员 6**。评测直接调用 `apply_equaliser` 做全平检查与整机计时，卷积方式按其 `info.convMethod` 原样记录。
 - **给全组**。`candidates.csv` 是选型主表（每个候选一行，含验收判定）；`anchor-gains.csv` 给出 5 预设 × 3 验收频点的目标/实测/误差；`core-errors.csv` 给出核心区平均/最大误差与该频段分支群延迟范围；`group-delay.csv` 与 `timing.csv` 分别对应"滤波延迟"和"程序耗时"两列口径；`summary.md` 是每次运行的自动摘要。
 - **独立复核**。`verify_evaluation_scipy.py` 用 SciPy 重算同一套指标（不含计时）：
@@ -22,7 +22,7 @@ python src/evaluation/verify_evaluation_scipy.py --repo . --out docs/results/eva
 
 ## 方法
 
-评测覆盖 7 个候选：FIR hamming 256/512/1024 阶 + 512 阶 hann 对照（`design_fir_bank` 合并前由 `run_evaluation.m` 内参考实现生成，构造与约定一致：两个同窗低通作差得带通、冲激减低通得高通），IIR 原型 2/3/4 阶（成员 3 的 `design_iir_bank`）。
+评测覆盖 7 个候选：FIR hamming 256/512/1024 阶 + 512 阶 hann 对照（成员 2 已合并的 `design_fir_bank` 直接生成；此前合并前评测用内置的同口径参考实现，两者误差指标逐位一致），IIR 原型 2/3/4 阶（成员 3 的 `design_iir_bank`）。FIR 分支卷积经成员 6 的整机函数自动使用成员 5 已合并的 `conv_fft`。
 
 整机复响应按约定的复数合成：$H_\mathrm{EQ}=H_\mathrm{ref}+\sum_i (g_i-1)H_i$，FIR 的 $H_\mathrm{ref}=e^{-j2\pi fD/F_s}$（$D=$ 阶数/2），IIR 的 $H_\mathrm{ref}=1$。验收频点直接取公共网格上 100/1000/6000 Hz 的精确点（网格构造时已并入）；核心区间 60–150、600–1600、5000–10000 Hz 上的误差以各自频段的目标增益为参考。群延迟沿递增频率展开相位取 $-\mathrm{d}\varphi/\mathrm{d}\omega$，响应低于 −60 dB 的点屏蔽。全平检查在时域做：P0 输出与各自 xRef 的最大绝对误差，阈值 1e-10。计时口径：内存输入 → 因果等长输出，预热一次 + `timeit` 中位数，增益取 P4，输入为仓库公共语音与音乐（各 480 000 样点 @ 48 kHz）。
 
@@ -38,7 +38,7 @@ python src/evaluation/verify_evaluation_scipy.py --repo . --out docs/results/eva
 | IIR 原型 3 | 0.84 | 5.15 | 0 | 0.9858 | 是 |
 | IIR 原型 4 | 1.34 | 6.56 | 0 | 0.9894 | 是 |
 
-（IIR 数值与成员 3 文档完全一致，互相印证。）
+（FIR 换用成员 2 的 `design_fir_bank` 后误差指标与参考实现完全一致，互相印证；IIR 数值与成员 3 文档完全一致。）
 
 **选型结论：两个联调基线（FIR hamming 512 阶、IIR 原型 2 阶）均通过全部验收，作为正式候选。**
 
@@ -50,10 +50,11 @@ python src/evaluation/verify_evaluation_scipy.py --repo . --out docs/results/eva
 
 **滤波延迟（信号时间轴上的固有位移）**：FIR 三分支共享恒定群延迟 $D=$ 阶数/2（256 阶 → 2.67 ms，512 阶 → 5.33 ms，1024 阶 → 10.67 ms）——`core-errors.csv` 中 FIR 各核心区间的延迟列完全一致（如 512 阶三个区间均为 5.333333 ms），这正是线性相位的直接体现；IIR 没有公共延迟样点，群延迟随频段变化（基线 2 阶：低/中/高核心区均值约 1.01/0.15–0.28/0.007–0.03 ms，见 `core-errors.csv`）。
 
-**程序耗时（处理 10 s 音频的 CPU 时间）**：本次运行 FIR 25.5–36.1 ms、IIR 24.6–27.3 ms，都约为实时进度的 300 倍以上，交互演示毫无压力。两点说明：
+**程序耗时（处理 10 s 音频的 CPU 时间）**：接入成员 5 的 `conv_fft` 后复评，FIR 48.5–55.3 ms、IIR 11.2–12.1 ms，全部远超实时。两点值得写进报告：
 
-1. FIR 当前使用 `conv` 临时回退（成员 5 的 `conv_fft` 合并后自动切换并需重跑计时），且不同时段的整机计时波动明显（另一时段 IIR 测得 10–13 ms），**跨次运行的耗时不要直接比较**；结论以同一次运行内的相对关系为准，最终数据在联调电脑冻结后重跑一次。
-2. 滤波延迟与程序耗时在所有表格中是**不同的列**——前者决定"输出相对输入晚多少"，后者决定"能不能实时"，二者不可混用。
+1. **FFT 卷积在本口径下反而更慢**：`conv_fft` 每次调用对约 48 万样点补零到 K = 2^20 做一次性大 FFT（三支路正反变换，系数 FFT 每次重算），开销超过了直接卷积的乘加——此前 `conv` 回退时段 FIR 仅 25–36 ms。这与成员 5 的交叉点实验互相印证：FFT 是否更快取决于实现口径（一次性/分段、系数变换是否复用）与 N、M 组合，**"用了 FFT"不等于"更快"**。
+2. 整机计时随后台负载波动（另一时段 IIR 曾测得 10–13 ms），**跨次运行的耗时不要直接比较**；结论以同一次运行内的相对关系为准，最终数据在联调电脑冻结后重跑。
+3. 滤波延迟与程序耗时在所有表格中是**不同的列**——前者决定"输出相对输入晚多少"，后者决定"能不能实时"，二者不可混用。
 
 ## 相关工作
 

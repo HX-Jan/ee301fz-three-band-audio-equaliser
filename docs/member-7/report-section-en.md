@@ -38,11 +38,15 @@ answer different questions. The FIR delay is a structural constant, visible in
 the group-delay table as an identical 5.333 ms across all three core regions
 (linear phase); the IIR delay varies by band (≈ 1.0, 0.2 and 0.01 ms in the
 three core regions for the baseline) and cannot be compensated by a single
-shift. Runtime on the reference machine (MATLAB R2024b) is 25–36 ms for the FIR
-bank and 25–27 ms for the IIR bank on 10-second clips — both far beyond real
-time — with the FIR timing currently using the direct-convolution fallback
-until the FFT-convolution module is merged, after which one re-run refreshes the
-timing tables.
+shift. Runtime on the reference machine (MATLAB R2024b) is 49–55 ms for the FIR bank —
+branch convolution now handled by the FFT-convolution module's one-shot padded
+transform (K = 2^20, filter transform recomputed per call) — and 11–12 ms for
+the IIR bank on 10-second clips; both are far beyond real time. Notably, the
+one-shot FFT implementation measures *slower* than the direct-convolution
+fallback did earlier (25–36 ms), confirming the crossover experiment of the
+FFT-convolution module: whether FFT convolution wins depends on the
+implementation recipe (one-shot vs. blocked, filter-transform reuse) and on the
+(N, M) pair — not on "FFT" itself.
 
 The evaluation itself was cross-validated twice: against the IIR module's own
 response function (max. deviation 9.8e-14 on the complex branch responses) and
