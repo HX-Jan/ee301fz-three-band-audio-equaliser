@@ -39,15 +39,15 @@ acceptance table. The script asserts each sample with 0 error.
 
 ## 3. Why the output length is N+M−1
 
-- The non-zero support of x is n ∈ [0, N−1]; after folding, h has support
+- The non-zero support of x is n ∈ [0, N−1] before any shift. The original h has support
   k ∈ [0, M−1].
 - For which shifts n do the two sequences overlap? There must exist k such
   that 0 ≤ k ≤ M−1 and 0 ≤ n−k ≤ N−1, i.e. n ∈ [0, (N−1)+(M−1)] =
   [0, N+M−2].
-- Therefore the indices of the non-zero output samples are exactly
+- Therefore the possible output support spans the indices
   0 … N+M−2, giving **N+M−1** samples. Shorter than this, the tail wraps onto
-  the head (circular aliasing — member 5 reproduces `[-2;1;1]` with a
-  3-point FFT); longer is just zero padding on both sides.
+  the head in an FFT implementation (member 5 reproduces `[-2;1;1]` with a
+  3-point FFT). Larger FFT sizes append more padding to the inputs.
 
 ## 4. Computational cost and the measured growth law
 
@@ -99,7 +99,10 @@ Hamming 250 Hz low-pass):
 ## 6. Reproduction entry points
 
 ```matlab
-cd repository root; cfg = setup_project();
-results = check_time_convolution();   % expect 5/5 passed
-metrics = run_conv_timing();           % 9 timing cases, writes timing.csv / timing.png
+cfg = setup_project();                 % Run from the repository root.
+results = check_time_convolution();    % Expect 5/5 passed.
+check_fft_convolution();               % Also compares with conv_direct.
+outputDir = tempname;
+check_time_convolution(true, outputDir);  % Writes the optional cross-check MAT.
+metrics = run_conv_timing(outputDir);     % Writes all 9 timing cases.
 ```

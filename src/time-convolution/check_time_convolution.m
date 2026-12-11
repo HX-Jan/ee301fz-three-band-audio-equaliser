@@ -1,4 +1,4 @@
-function results = check_time_convolution(verbose)
+function results = check_time_convolution(verbose, outputDir)
 %CHECK_TIME_CONVOLUTION Acceptance checks for CONV_DIRECT.
 %
 %   results = CHECK_TIME_CONVOLUTION() runs the agreed cases and raises an
@@ -17,11 +17,10 @@ function results = check_time_convolution(verbose)
 %                                      the expected values, not only against conv)
 %     2. unit impulse input           delta_n convolved with h reproduces h
 %     3. fixed random input           rng(301) stream, N = 1024/8192/48000
-%     4. member 2's baseline FIR      257-tap low branch design_fir_bank,
+%     4. member 2's baseline FIR      513-tap low branch design_fir_bank,
 %                                      full 48000-sample benchmark input;
-%                                      the input, the coefficients and the
-%                                      output are exported for member 5 as
-%                                      cross-validation data.
+%                                      included in the impulse test and the
+%                                      optional member 5 cross-check export.
 %
 %   If MEMBER 2's DESIGN_FIR_BANK is on the path its baseline low branch is
 %   used as h; otherwise an identical local FIR1 design is used and the
@@ -31,7 +30,10 @@ function results = check_time_convolution(verbose)
 %       cfg = setup_project();      % or add src to the path yourself
 %       results = check_time_convolution();
 %
-%   See also CONV_DIRECT, RUN_CONV_TIMING, RUN_CROSS_CHECK_DATA.
+%   Pass a second argument to verify and write the member 5 MAT fixture in
+%   that output directory. A normal check leaves the committed evidence intact.
+%
+%   See also CONV_DIRECT, RUN_CONV_TIMING.
 
 if nargin < 1 || isempty(verbose)
     verbose = true;
@@ -127,11 +129,12 @@ if verbose
         '                   y(3)=3*(-1)=-3\n']);
 end
 
-% ----------------------------- export cross-check data for member 5 (task 2)
-% Same input, same member-2 coefficients, and the resulting convolution, so
-% that member 5's FFT implementation can be validated against the time-domain
-% numbers directly.
-run_cross_check_data(cfg, hFir, fullRandom, verbose);
+% Check the full input with the agreed baseline before exporting any fixture.
+yFull = conv_direct(fullRandom, hFir);
+yRef = reference_convolution(fullRandom, hFir);
+crossError = max(abs(yFull - yRef)) / max(1, max(abs(yRef)));
+assert(crossError <= tolerance, ...
+    'The baseline FIR cross-check exceeded the %.0e tolerance.', tolerance);
 
 % ------------------------------------------------------------------ summary
 if verbose
@@ -150,6 +153,9 @@ if ~allPassed
         'At least one conv_direct case exceeded the %.0e tolerance.', tolerance);
 end
 
+if nargin >= 2 && ~isempty(outputDir)
+    run_cross_check_data(outputDir, cfg, hFir, fullRandom, yFull, crossError, firSource, verbose);
+end
 end
 
 % -------------------------------------------------------------------------
@@ -168,7 +174,7 @@ function [h, source] = baseline_fir(cfg)
 if exist('design_fir_bank', 'file') == 2
     bank = design_fir_bank(cfg, cfg.fir.baselineOrder, cfg.fir.baselineWindow);
     h = bank.low(:);
-    source = 'design_fir_bank (member 2), low branch, 512 order';
+    source = sprintf('design_fir_bank (member 2), low branch, order %d, %s', cfg.fir.baselineOrder, cfg.fir.baselineWindow);
 else
     h = fir1(cfg.fir.baselineOrder, cfg.crossoverHz(1) / (cfg.fsHz / 2), ...
         'low', hamming(cfg.fir.baselineOrder + 1));
@@ -196,18 +202,14 @@ y = conv(x(:), h(:));
 y = y(:);
 end
 % -------------------------------------------------------------------------
-function run_cross_check_data(cfg, hFir, xFull, verbose)
+function run_cross_check_data(outDir, cfg, hFir, xFull, yFull, crossError, firSource, verbose)
 %RUN_CROSS_CHECK_DATA Export one shared (input, filter, output) triple for
 %member 5.  The .mat file is the hand-off artefact named in the plan:
 %member 4 sends member 5 the same input and coefficients for
 %cross-validation.
-outDir = fullfile(cfg.root, 'docs', 'results', 'time-convolution');
 if ~isfolder(outDir)
     mkdir(outDir);
 end
-yFull = conv_direct(xFull, hFir);
-yRef = conv(xFull(:), hFir(:));
-crossError = max(abs(yFull - yRef(:))) / max(1, max(abs(yRef(:))));
 
 x = xFull(:);                       %#ok<NASGU>  saved into the .mat file
 h = hFir(:);                        %#ok<NASGU>
@@ -216,7 +218,7 @@ seed = cfg.conv.randomSeed;         %#ok<NASGU>
 meta = struct('note', ...
     'Shared by member 4 (time-convolution) to member 5 (fft-convolution). ' ...
     , 'N', numel(x), 'M', numel(h), 'expectedLength', numel(y), ...
-    'randomSeed', seed, 'filterDesign', 'member 2 low branch, order 512, Hamming', ...
+    'randomSeed', seed, 'filterDesign', firSource, ...
     'relErrorVsBuiltInConv', crossError); %#ok<NASGU>
 
 matFile = fullfile(outDir, 'cross_check_data_member5.mat');

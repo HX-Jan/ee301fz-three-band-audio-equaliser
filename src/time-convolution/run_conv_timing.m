@@ -15,15 +15,13 @@ function metrics = run_conv_timing(outputDir)
 %         JIT has compiled the loop and the buffers are faulted in;
 %       * the cost itself is measured with TIMEIT (itself the recommended
 %         estimator), and repeated 5 times, taking the minimum -- one
-%         TIMEIT run here moves by tens of percent because the loops are
-%         dominated by memory traffic; the minimum is the standard
-%         estimator, since background interference can only lengthen it.
+%         TIMEIT run can vary with machine load. The minimum describes the
+%         fastest of those five measurements on this machine.
 %
 %   For every grid point the script also records
 %       relativeError   max(abs(y-yRef))/max(1,max(abs(yRef))) vs built-in conv
 %       ops             N*M multiplications, the theoretical operation count
-%       timePerOpUs     ms / op, revealing how close the wall time is to
-%                       one multiply-add per coefficient.
+%       ns/op          elapsed nanoseconds divided by N*M.
 %
 %   Outputs: timing.csv, timing.png and a plain-text summary are written to
 %   OUTPUTDIR (default docs/results/time-convolution).  RUN_CONV_TIMING()
@@ -85,8 +83,11 @@ end
 
 % ------------------------------------------------------------- regression
 fprintf('%s\n', repmat('-', 1, 80));
+worstError = max(relativeError(:));
 fprintf('largest relative error %.3e (limit %.0e)\n', ...
-    max(relativeError(:)), cfg.conv.normalizedErrorLimit);
+    worstError, cfg.conv.normalizedErrorLimit);
+assert(worstError <= cfg.conv.normalizedErrorLimit, ...
+    'The direct convolution timing grid exceeded the shared error tolerance.');
 
 % ---------------------------------------------- scaling-law check (task 3)
 % On log-log axes a true O(N*M) cost should lie on straight lines of slope 1
