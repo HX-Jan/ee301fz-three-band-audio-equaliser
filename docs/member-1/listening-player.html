@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三频段均衡器 · 小组试听</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Microsoft YaHei", sans-serif; color: #16312c; background: #eef3f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(20px, 7vw, 80px) 16px; }
+    main { max-width: 640px; margin: auto; padding: clamp(20px, 5vw, 42px); background: #fff; border: 1px solid #bdccc4; border-radius: 16px; }
+    h1 { margin: 0 0 12px; font-size: clamp(24px, 6vw, 34px); }
+    p { line-height: 1.6; }
+    .hint { color: #426057; }
+    .fields { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 28px; }
+    label { display: grid; gap: 6px; }
+    button, select { font: inherit; min-height: 44px; border: 1px solid #8da89c; border-radius: 8px; background: #fff; color: inherit; padding: 8px 12px; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: #125244; background: #eef6f3; }
+    button:focus-visible, select:focus-visible { outline: 3px solid #197662; outline-offset: 2px; }
+    button:disabled { opacity: .55; cursor: default; }
+    button.primary { background: #125244; color: white; border-color: #125244; }
+    button.primary:hover { background: #09382f; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    #status { padding: 12px; background: #eef5f1; border-radius: 8px; }
+    @media (max-width: 400px) { .fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>三频段均衡器 · 小组试听</h1>
+  <p class="hint">固定设备音量。先听完整一组，再将差异和偏好填入试听记录表。</p>
+  <div class="fields">
+    <label>试听代号
+      <select id="listener">
+        <option>L01</option>
+        <option>L02</option>
+        <option>L03</option>
+      </select>
+    </label>
+    <label>试听案例
+      <select id="preset">
+        <option value="P1">音乐 P1 · 低频提升</option>
+        <option value="P2">语音 P2 · 中频衰减</option>
+        <option value="P3">音乐 P3 · 高频提升</option>
+      </select>
+    </label>
+  </div>
+  <p id="order"></p>
+  <div class="buttons">
+    <button class="primary" id="play">按顺序播放</button>
+    <button data-clip="原音">重听原音</button>
+    <button data-clip="A">重听 A</button>
+    <button data-clip="B">重听 B</button>
+    <button id="stop" disabled>停止</button>
+  </div>
+  <p id="status" role="status">请选择代号和案例。</p>
+  <audio id="audio" preload="none"></audio>
+</main>
+<script>
+  "use strict";
+  const stems = {P1: "music-p1", P2: "speech-p2", P3: "music-p3"};
+  const modes = {"原音": "original", A: "fir", B: "iir"};
+  const aFirst = {P1: ["L01", "L03"], P2: ["L02"], P3: ["L01", "L03"]};
+  const listener = document.querySelector("#listener");
+  const preset = document.querySelector("#preset");
+  const audio = document.querySelector("#audio");
+  const stopButton = document.querySelector("#stop");
+  const status = document.querySelector("#status");
+  let sequenceId = 0;
+  let remainingClips = [];
+
+  function selectedOrder() {
+    return aFirst[preset.value].includes(listener.value) ? ["原音", "A", "B"] : ["原音", "B", "A"];
+  }
+
+  function stop(message) {
+    sequenceId += 1;
+    remainingClips = [];
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    stopButton.disabled = true;
+    status.textContent = message;
+  }
+
+  async function playNext(id) {
+    if (remainingClips.length === 0) {
+      stop("本组播放完成。");
+      return;
+    }
+    const label = remainingClips.shift();
+    audio.src = "listening/" + stems[preset.value] + "-" + modes[label] + ".wav";
+    status.textContent = "正在播放 " + label;
+    try {
+      await audio.play();
+    } catch (error) {
+      if (id !== sequenceId) return;
+      const message = error.name === "NotAllowedError"
+        ? "浏览器限制了播放。请重新点击播放，或用系统播放器打开 WAV。"
+        : "无法播放当前片段。请完整解压验收包，并保留 listening 文件夹。";
+      stop(message);
+    }
+  }
+
+  function start(clips) {
+    stop("正在准备播放。");
+    remainingClips = clips;
+    stopButton.disabled = false;
+    playNext(sequenceId);
+  }
+
+  function updateSelection() {
+    stop("准备就绪。");
+    document.querySelector("#order").textContent = "播放顺序 " + selectedOrder().join(" → ");
+  }
+
+  listener.addEventListener("change", updateSelection);
+  preset.addEventListener("change", updateSelection);
+  document.querySelector("#play").addEventListener("click", () => start(selectedOrder()));
+  document.querySelectorAll("[data-clip]").forEach(button => {
+    button.addEventListener("click", () => start([button.dataset.clip]));
+  });
+  stopButton.addEventListener("click", () => stop("已停止。"));
+  audio.addEventListener("ended", () => {
+    if (audio.ended) playNext(sequenceId);
+  });
+  audio.addEventListener("error", () => {
+    if (audio.error && audio.hasAttribute("src")) {
+      stop("无法播放当前片段。请完整解压验收包，并保留 listening 文件夹。");
+    }
+  });
+  updateSelection();
+</script>
+</body>
+</html>
