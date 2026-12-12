@@ -78,6 +78,11 @@ assert(height(evaluation.candidates)==7 && all(evaluation.candidates.MeetsAccept
 check_recorded_table(fullfile(evaluationDir,'anchor-gains.csv'), ...
     fullfile(cfg.root,'docs','results','evaluation','matlab','anchor-gains.csv'));
 
+templateDir = fullfile(cfg.root, 'docs', 'member-1');
+for name = ["listening-player.html", "listening-record.csv"]
+    [copied, message] = copyfile(fullfile(templateDir,name), fullfile(outputDir,name));
+    assert(copied, 'Cannot copy %s: %s', name, message);
+end
 reportPath = fullfile(outputDir, 'machine-checks.txt');
 fid = fopen(reportPath, 'wt');
 assert(fid >= 0, 'Cannot write the verification report: %s.', reportPath);
