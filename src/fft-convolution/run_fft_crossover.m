@@ -111,7 +111,7 @@ green = [0.20 0.55 0.30];
 
 ax = subplot(1, 2, 1);
 hold(ax, 'on');
-handleOrder = [];
+handleOrder = gobjects(0,1);
 legendText = {};
 if hasProject
     handleOrder(end + 1) = plot(ax, tapList, projectMs, '--s', ...

@@ -11,7 +11,7 @@ function metrics = run_fft_timing(outputDir)
 %                            the M coefficients with one vector add each.
 %                            This is the fair like-for-like comparison: two
 %                            student implementations of the same operation.
-%     MATLAB CONV            a compiled library kernel.  It is faster than
+%     MATLAB CONV            a compiled library kernel.  It can be faster than
 %                            both of our implementations, so quoting it as
 %                            "direct convolution" would understate the gain
 %                            of the frequency-domain method and misrepresent
