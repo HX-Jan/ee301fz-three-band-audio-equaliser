@@ -23,7 +23,7 @@ signals = reference_signals(cfg);
 
 - [频域卷积与循环混叠](docs/member-5-fft-convolution.md)提供补零实验、与时域结果的误差对照、计时表和 FFT 何时更快的交叉点数据。
 
-从仓库根目录运行 `run_equaliser_demo` 打开三频段交互界面。播放、频谱、削波演示和组内人工验收步骤见 [整机演示与验收](docs/equaliser-demo.md)。
+从仓库根目录运行 `run_equaliser_demo` 打开三频段交互界面。FIR 可切换直接时域卷积与 FFT 频域卷积，IIR 使用 SOS 递推。三条路径的音频对照、削波演示和组内验收步骤见 [整机演示与验收](docs/equaliser-demo.md)。
 
 ## 模块分工
 

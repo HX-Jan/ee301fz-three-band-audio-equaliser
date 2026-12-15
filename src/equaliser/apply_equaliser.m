@@ -1,6 +1,6 @@
-function [y, info] = apply_equaliser(x, gainDb, mode, bank)
+function [y, info] = apply_equaliser(x, gainDb, mode, bank, firMethod)
 %APPLY_EQUALISER 三频段音频均衡器核心处理函数（成员 6：整机、控件和演示）
-%   [y, info] = apply_equaliser(x, gainDb, mode, bank)
+%   [y, info] = apply_equaliser(x, gainDb, mode, bank, firMethod)
 %
 %   输入
 %     x      : double 列向量，48 kHz 单声道音频
@@ -10,6 +10,8 @@ function [y, info] = apply_equaliser(x, gainDb, mode, bank)
 %              （bank.low/mid/high 为系数列向量，bank.delay 为整数样点）
 %              'iir' → 成员 3 的 design_iir_bank 输出
 %              （bank.low/mid/high 各含 sos、gain、z、p 字段）
+%     firMethod（仅 FIR）: 'time' 调用 conv_direct，'fft' 调用 conv_fft。
+%              省略或传入 'auto' 时优先用 FFT，兼容早期的内置 conv 回退。
 %
 %   输出
 %     y      : 因果等长输出。不额外调整电平，可能超过 1，
@@ -36,6 +38,11 @@ mode = lower(mode);
 if ~any(strcmp(mode, {'fir','iir'}))
     error('apply_equaliser:BadMode', 'mode 必须是 ''fir'' 或 ''iir''。');
 end
+if nargin < 5
+    firMethod = 'auto';
+elseif strcmp(mode,'iir')
+    error('apply_equaliser:UnexpectedFirMethod', 'IIR 走 SOS 递推，请省略 FIR 卷积参数。');
+end
 
 x  = x(:);
 N  = numel(x);
@@ -52,9 +59,10 @@ switch mode
         referenceDelay = min(D,N);
         xRef = [zeros(referenceDelay,1); x(1:N-referenceDelay)];
 
-        [yLow , info.convMethod] = fir_branch(x, bank.low );
-        [yMid , ~               ] = fir_branch(x, bank.mid );
-        [yHigh, ~               ] = fir_branch(x, bank.high);
+        [convolve, info.convMethod] = select_fir_convolution(firMethod);
+        yLow  = fir_branch(x, bank.low,  convolve);
+        yMid  = fir_branch(x, bank.mid,  convolve);
+        yHigh = fir_branch(x, bank.high, convolve);
         info.delayApplied = D;
         info.xRef = 'delayed input (D = order/2)';
 
@@ -79,18 +87,29 @@ info.peak = info.peakAbs;
 info.nOver = info.numOverFullScale;
 end
 
-function [yb, method] = fir_branch(x, h)
-% FIR 分支：优先成员 5 的 conv_fft，未就绪时退回 conv（第 7–8 日临时口径）
-validateattributes(h, {'double'}, {'real','finite','vector','nonempty'});
-N = numel(x);
-if exist('conv_fft', 'file') == 2
-    yc = conv_fft(x, h(:));
+function [convolve, method] = select_fir_convolution(firMethod)
+firMethod = validatestring(firMethod, {'auto','time','fft'}, mfilename, 'firMethod');
+if strcmp(firMethod,'time')
+    if exist('conv_direct','file') ~= 2
+        error('apply_equaliser:MissingDirectConvolution', '运行 setup_project 以加载 conv_direct。');
+    end
+    convolve = @conv_direct;
+    method = 'conv_direct (成员4)';
+elseif exist('conv_fft','file') == 2
+    convolve = @conv_fft;
     method = 'conv_fft (成员5)';
+elseif strcmp(firMethod,'fft')
+    error('apply_equaliser:MissingFFTConvolution', '运行 setup_project 以加载 conv_fft。');
 else
-    yc = conv(x, h(:));
+    convolve = @conv;
     method = 'conv (临时回退)';
 end
-yb = yc(1:N);                 % 因果等长：保留前 N 点
+end
+
+function yb = fir_branch(x, h, convolve)
+validateattributes(h, {'double'}, {'real','finite','vector','nonempty'});
+yc = convolve(x,h(:));
+yb = yc(1:numel(x));           % 完整线性卷积取前 N 点，保留因果等长输出
 end
 
 function yb = iir_branch(x, branch)

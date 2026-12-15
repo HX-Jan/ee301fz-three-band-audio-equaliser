@@ -21,13 +21,15 @@ x = [];
 fig = uifigure('Visible','off','Name','EE301FZ 三频段音频均衡器', ...
     'Position',[100 80 1050 680],'CloseRequestFcn',@closeDemo);
 layout = uigridlayout(fig,[1 2],'ColumnWidth',{300,'1x'},'Padding',[16 16 16 16]);
-controls = uigridlayout(layout,[13 2],'ColumnWidth',{'1x','1x'}, ...
-    'RowHeight',{30,30,30,24,38,24,38,24,38,30,36,34,'1x'},'Padding',[2 2 12 2]);
+controls = uigridlayout(layout,[14 2],'ColumnWidth',{'1x','1x'}, ...
+    'RowHeight',{30,30,30,30,24,38,24,38,24,38,30,36,34,'1x'},'Padding',[2 2 12 2]);
 
 sourceControl = addChoice(1,'音频',{'语音','音乐','削波压力单音'}, ...
     {1,2,3},'source',@changeSource);
 modeControl = addChoice(2,'滤波器',{'FIR','IIR'},{'fir','iir'},'mode',@updateSignal);
-presetControl = addChoice(3,'预设',[cfg.presetNames,{'自定义'}], ...
+convolutionControl = addChoice(3,'FIR 卷积',{'频域 FFT','时域直接'},{'fft','time'}, ...
+    'fir-convolution',@updateSignal);
+presetControl = addChoice(4,'预设',[cfg.presetNames,{'自定义'}], ...
     [cfg.presetNames,{'custom'}],'preset',@applyPreset);
 
 names = {'低频','中频','高频'};
@@ -35,22 +37,22 @@ gainControl = gobjects(1,3);
 gainLabel = gobjects(1,3);
 for k = 1:3
     gainLabel(k) = uilabel(controls,'Text',names{k});
-    gainLabel(k).Layout.Row = 2+2*k;
+    gainLabel(k).Layout.Row = 3+2*k;
     gainLabel(k).Layout.Column = [1 2];
     gainControl(k) = uislider(controls,'Limits',cfg.gainLimitsDb, ...
         'MajorTicks',[-12 -6 0 6 12],'MinorTicks',[], ...
         'ValueChangedFcn',@changeGain,'Tag',cfg.bandNames{k});
-    gainControl(k).Layout.Row = 3+2*k;
+    gainControl(k).Layout.Row = 4+2*k;
     gainControl(k).Layout.Column = [1 2];
 end
 
-playbackControl = addChoice(10,'播放方式',{'保留峰值余量','硬削波演示'}, ...
+playbackControl = addChoice(11,'播放方式',{'保留峰值余量','硬削波演示'}, ...
     {'limit','clip'},'playback',@updateSignal);
-addButton(11,1,'播放原音','play-original',@(~,~) playSignal(xPlayback));
-addButton(11,2,'播放处理后','play-processed',@(~,~) playSignal(yPlayback));
-addButton(12,[1 2],'停止播放','stop',@(~,~) stopPlayback());
+addButton(12,1,'播放原音','play-original',@(~,~) playSignal(xPlayback));
+addButton(12,2,'播放处理后','play-processed',@(~,~) playSignal(yPlayback));
+addButton(13,[1 2],'停止播放','stop',@(~,~) stopPlayback());
 status = uilabel(controls,'WordWrap','on','VerticalAlignment','top','Tag','status');
-status.Layout.Row = 13;
+status.Layout.Row = 14;
 status.Layout.Column = [1 2];
 
 display = uigridlayout(layout,[3 1],'RowHeight',{32,'1x',48},'Padding',[4 2 4 2]);
@@ -108,7 +110,13 @@ fig.Visible = visibility;
             gainLabel(band).Text = sprintf('%s  %+.0f dB',names{band},gains(band));
         end
         mode = modeControl.Value;
-        [y,info] = apply_equaliser(x,gains,mode,banks.(mode));
+        if strcmp(mode,'fir')
+            convolutionControl.Enable = 'on';
+            [y,info] = apply_equaliser(x,gains,'fir',banks.fir,convolutionControl.Value);
+        else
+            convolutionControl.Enable = 'off';
+            [y,info] = apply_equaliser(x,gains,'iir',banks.iir);
+        end
         delay = info.delayApplied;
         xAligned = x(1:end-delay);
         yAligned = y(1+delay:end);

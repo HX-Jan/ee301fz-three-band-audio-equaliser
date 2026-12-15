@@ -1,0 +1,7 @@
+Audio,Preset,Mode,Method,OutputSamples,FixedDelaySamples,TargetBand,BandChangeDb,RelativeErrorVsFirTime
+speech,P2,FIR,conv_direct (成员4),480000,256,mid,-5.64211130713978,NaN
+speech,P2,FIR,conv_fft (成员5),480000,256,mid,-5.64211130713978,3.88578058618805e-16
+speech,P2,IIR,sosfilt (成员3),480000,0,mid,-3.26721794825141,NaN
+music,P1,FIR,conv_direct (成员4),480000,256,low,5.90960966624892,NaN
+music,P1,FIR,conv_fft (成员5),480000,256,low,5.90960966624892,8.88178419700125e-16
+music,P1,IIR,sosfilt (成员3),480000,0,low,5.63732721844851,NaN
