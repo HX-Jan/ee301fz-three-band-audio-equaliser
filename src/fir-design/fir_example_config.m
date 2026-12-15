@@ -2,6 +2,7 @@ function cfg = fir_example_config()
 %FIR_EXAMPLE_CONFIG Standalone example, not a replacement for member 7's config.
 % Copy/merge these explicit fields into project_config when it is available.
     cfg.Fs = 48000;
+    cfg.allowedWindows = {'hann','hamming'}; % Original standalone experiment
     cfg.crossoverHz = [250 2500];
     cfg.orders = [256 512 1024];
     cfg.baselineOrder = 512;

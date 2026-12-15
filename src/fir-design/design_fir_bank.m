@@ -32,16 +32,23 @@ function bank = design_fir_bank(cfg, order, windowName)
         error('FIR:OddOrder','An even order is required for a common integer delay.');
     end
     if ~(ischar(windowName) || (isstring(windowName) && isscalar(windowName)))
-        error('FIR:Window','windowName must be hamming or hann.');
+        error('FIR:Window','Expected a window name.');
     end
     windowName = lower(strtrim(char(windowName)));
+    if isfield(cfg,'allowedWindows') && ~ismember(windowName,cfg.allowedWindows)
+        error('FIR:Window','Window outside this experiment. Use project_config for all four windows.');
+    end
     switch windowName
+        case 'rectangular'
+            win = ones(order+1,1);
+        case 'blackman'
+            win = blackman(order+1,'symmetric');
         case 'hamming'
             win = hamming(order+1,'symmetric');
         case 'hann'
             win = hann(order+1,'symmetric');
         otherwise
-            error('FIR:Window','Supported windows: hamming, hann.');
+            error('FIR:Window','Supported windows: hamming, hann, rectangular, blackman.');
     end
     h1 = fir1(order, fc(1)/(cfg.Fs/2), 'low', win, 'scale');
     h2 = fir1(order, fc(2)/(cfg.Fs/2), 'low', win, 'scale');
