@@ -23,7 +23,22 @@ signals = reference_signals(cfg);
 
 - [频域卷积与循环混叠](docs/member-5-fft-convolution.md)提供补零实验、与时域结果的误差对照、计时表和 FFT 何时更快的交叉点数据。
 
-从仓库根目录运行 `run_equaliser_demo` 打开三频段交互界面。FIR 可切换直接时域卷积与 FFT 频域卷积，IIR 使用 SOS 递推。三条路径的音频对照、削波演示和组内验收步骤见 [整机演示与验收](docs/equaliser-demo.md)。
+## Astra EQ 演示与复核
+
+在仓库根目录运行 `run_equaliser_demo`。选音乐、P1，勾选“叠加三种架构”，观察 4 阶并联在 250 Hz 附近的凹陷。切换到 IIR-Cascade 可听同一增益下的串联输出。FIR 支持四种窗和四种卷积实现。[演示脚本和截图](docs/equaliser-demo.md) · [整机指标与答辩推导](docs/extended-evaluation.md) · [五篇英文文献评述](docs/literature-review-5-articles.md)
+
+在 Windows PowerShell 从仓库根目录运行以下命令。其他机器请替换为本机 MATLAB 与 Python 路径。需要 Signal Processing Toolbox、NumPy、SciPy 和 Matplotlib。本次验证使用 MATLAB R2024b Update 3 与 SciPy 1.17。
+
+```powershell
+& 'E:\MATLAB\bin\matlab.exe' -batch "setup_project(); run_extended_evaluation(); check_equaliser_demo();"
+if ($LASTEXITCODE) { throw 'MATLAB checks failed' }
+& 'D:\python\python.exe' -B src/evaluation/verify_extended_scipy.py
+if ($LASTEXITCODE) { throw 'SciPy comparison failed' }
+& 'D:\python\python.exe' -B src/evaluation/plot_extended.py
+if ($LASTEXITCODE) { throw 'Plot generation failed' }
+```
+
+扩展入口会重新生成 [测量表与报告图](docs/results/evaluation/extended/) 和 [GUI 截图](docs/results/equaliser-demo/)。计时会随机器负载变化。`run_extended_evaluation([],false)` 跳过计时并保留已有计时表。原 `run_evaluation(tempname)` 仍按 7 个候选评测。`verify_fir_module()` 使用旧版示例配置，只接受 Hann 和 Hamming，四窗设计请用 `cfg=setup_project()`。
 
 ## 模块分工
 

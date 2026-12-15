@@ -1,0 +1,33 @@
+# Literature Review and Technical Background
+
+## A. Topic — How closely does a three-band equaliser follow its controls?
+
+A bass boost can attenuate part of the bass range. In our fourth-order parallel design, a +6 dB bass setting gives −10.57 dB at the 250 Hz crossover. The cause becomes apparent when the direct signal and the low-pass output are added as complex quantities. Evaluating each filter in isolation misses this interaction.
+
+Välimäki and Reiss [1] survey equalisation architectures, including shelving and peaking filters. Shelves provide a natural way to set the two extremes of the spectrum, while a peak can change a central region without imposing a permanent offset at either end. Their survey provides a basis for selecting these sections, but bandwidth remains a design decision. A narrow peak leaves gaps between controls, whereas a broad peak affects its neighbours. We therefore tested simultaneous equal boosts as well as isolated changes. The equal-boost test reveals overlap even when all three reference frequencies appear satisfactory.
+
+Rämö, Välimäki and Bank [2] retain the parallel structure and use a common design objective for the direct term and the parallel sections. Fixed poles make the coefficient fit linear and allow interactions between branches to be included in the solution. Accuracy depends on the pole distribution, and the fit must be updated when the target changes. Our baseline uses fixed Butterworth branches with independently scaled outputs. Its crossover error is evidence against that particular combination of weights and phases. The jointly fitted design in [2] remains a viable alternative, and we did not implement it in this experiment.
+
+**Design decision.** We retained the parallel bank as a control and implemented a cascade of two shelves and one peak. Multiplying three responses removes the direct-path cancellation mechanism. The shelf midpoints were 250 and 2500 Hz. We chose a broad peak at 790.57 Hz with Q = 0.35, close to the centre frequency divided by the nominal bandwidth. With a +6 dB bass boost the cascade gave +3.00 dB at 250 Hz, the expected midpoint of the shelf. Across 20 Hz–20 kHz, the peak-to-peak ripple for three +6 dB settings fell from 13.88 dB for the fourth-order parallel prototype to 1.28 dB for the cascade. The complementary FIR bank produced a constant gain to numerical precision. For P1, the sampled group-delay span fell from 8.04 to 0.58 ms between the two IIR designs. These are results from [our measurements](results/evaluation/extended/systems.csv).
+
+## B. Technical solution — Selecting the FIR coefficients and convolution algorithm
+
+Harris [3] examines how finite observation windows redistribute spectral energy. A taper reduces leakage from strong components, but its wider main lobe makes nearby tones harder to separate. We used a periodic Hann window for spectral analysis and symmetric windows for FIR design. In the latter experiment the transition width and the largest residual stopband lobe refer to the complete low-pass prototype. At order 512 and a cutoff of 2500 Hz, rectangular truncation produced 0.70 dB of overshoot and a −20.97 dB stopband peak. Blackman reduced that peak to −75.29 dB while widening the 90–10% transition from 83.44 to 222.33 Hz. These [measured filter responses](results/evaluation/extended/windows.png) should be distinguished from the Fourier transforms of the windows alone.
+
+Parks and McClellan [4] formulate the design of a linear-phase FIR filter as a weighted minimax approximation. The designer can specify individual band edges and allocate approximation error between bands. This control comes at the cost of defining an error budget and an unconstrained transition region. Our crossover frequencies alone do not determine those specifications. A useful follow-up would fix the acceptable core-band error and transition width, optimise two low-pass prototypes, and construct the mid and high branches by subtraction. That would preserve exact reconstruction while testing whether a lower order can meet the same requirements. No equiripple result is assumed here.
+
+Stockham [5] shows how fast Fourier transforms can reduce the cost of convolution and correlation. Finite transforms introduce periodicity, so straightforward multiplication can fold a filter tail into earlier samples. Padding and block assembly add work and require a choice of transform length. We first combined the three FIR responses at fixed gains. For overlap-add (OLA), each 2048-sample frame and the 513-tap filter fit in a 4096-point transform. We reused the filter spectrum and carried 512 samples across frames.
+
+**Measured improvement and limits.** For a 10 s speech recording at 48 kHz with gains of +6, −3 and +3 dB, three full-length FFT convolutions took 37.31 ms. OLA took 14.25 ms, a 2.62-fold speedup. For music the corresponding times were 35.36 and 15.02 ms. A single combined full-length convolution was fastest among these FIR paths at 13.76 and 13.33 ms. OLA offers bounded transform size and can emit complete frames incrementally. Collecting 2048 samples takes 42.67 ms, in addition to the FIR group delay of 5.33 ms if a complete frame is buffered before output. The cascade required 15 real coefficient multiplications per sample and processed speech in 3.21 ms, compared with 8.78 ms for the fourth-order parallel prototype. These [MATLAB timeit measurements](results/evaluation/extended/timing.csv) exclude device I/O and filter design. They establish neither real-time scheduling guarantees nor listener preference.
+
+### References
+
+[1] V. Välimäki and J. D. Reiss, “All about audio equalization: Solutions and frontiers,” *Appl. Sci.*, vol. 6, no. 5, Art. no. 129, 2016, doi: [10.3390/app6050129](https://doi.org/10.3390/app6050129).
+
+[2] J. Rämö, V. Välimäki, and B. Bank, “High-precision parallel graphic equalizer,” *IEEE/ACM Trans. Audio Speech Lang. Process.*, vol. 22, no. 12, pp. 1894–1904, Dec. 2014, doi: [10.1109/TASLP.2014.2354241](https://doi.org/10.1109/TASLP.2014.2354241).
+
+[3] F. J. Harris, “On the use of windows for harmonic analysis with the discrete Fourier transform,” *Proc. IEEE*, vol. 66, no. 1, pp. 51–83, Jan. 1978, doi: [10.1109/PROC.1978.10837](https://doi.org/10.1109/PROC.1978.10837).
+
+[4] T. W. Parks and J. H. McClellan, “Chebyshev approximation for nonrecursive digital filters with linear phase,” *IEEE Trans. Circuit Theory*, vol. 19, no. 2, pp. 189–194, Mar. 1972, doi: [10.1109/TCT.1972.1083419](https://doi.org/10.1109/TCT.1972.1083419).
+
+[5] T. G. Stockham, Jr., “High-speed convolution and correlation,” in *Proc. AFIPS Spring Joint Computer Conf.*, vol. 28, 1966, pp. 229–233, doi: [10.1145/1464182.1464209](https://doi.org/10.1145/1464182.1464209).

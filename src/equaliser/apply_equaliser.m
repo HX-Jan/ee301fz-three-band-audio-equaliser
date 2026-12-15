@@ -5,12 +5,12 @@ function [y, info] = apply_equaliser(x, gainDb, mode, bank, firMethod)
 %   输入
 %     x      : double 列向量，48 kHz 单声道音频
 %     gainDb : [低, 中, 高] 三段增益，单位 dB（-12..+12，步长 1）
-%     mode   : 'fir' 或 'iir'
+%     mode   : 'fir', 'iir' 或 'iir-cascade' (design_iir_cascade)
 %     bank   : 'fir' → 成员 2 的 design_fir_bank 输出
 %              （bank.low/mid/high 为系数列向量，bank.delay 为整数样点）
 %              'iir' → 成员 3 的 design_iir_bank 输出
 %              （bank.low/mid/high 各含 sos、gain、z、p 字段）
-%     firMethod（仅 FIR）: 'time' 调用 conv_direct，'fft' 调用 conv_fft。
+%     firMethod（仅 FIR）: 'time' 调用 conv_direct，'fft' 调用 conv_fft，'fft-combined' / 'ola' 先合成。
 %              省略或传入 'auto' 时优先用 FFT，兼容早期的内置 conv 回退。
 %
 %   输出
@@ -21,7 +21,7 @@ function [y, info] = apply_equaliser(x, gainDb, mode, bank, firMethod)
 %   组合公式（与计划一致）：
 %     y = x_ref + (gLow-1)*yLow + (gMid-1)*yMid + (gHigh-1)*yHigh
 %   FIR 时 x_ref 为延迟 D=order/2 的输入，与三个 FIR 分支对齐；
-%   IIR 时 x_ref = x。
+%   并联 IIR 时 x_ref = x。串联 IIR 直接级联三级二阶节，无干声相加。
 %
 %   全设为 0 dB 时：FIR 输出 = 延迟后的输入，IIR 输出 = 输入。
 %
@@ -35,12 +35,12 @@ function [y, info] = apply_equaliser(x, gainDb, mode, bank, firMethod)
 validateattributes(x, {'double'}, {'real','finite','column','nonempty'}, mfilename, 'x');
 validateattributes(gainDb, {'double'}, {'real','finite','vector','numel',3}, mfilename, 'gainDb');
 mode = lower(mode);
-if ~any(strcmp(mode, {'fir','iir'}))
-    error('apply_equaliser:BadMode', 'mode 必须是 ''fir'' 或 ''iir''。');
+if ~any(strcmp(mode, {'fir','iir','iir-cascade'}))
+    error('apply_equaliser:BadMode', 'Expected fir, iir or iir-cascade.');
 end
 if nargin < 5
     firMethod = 'auto';
-elseif strcmp(mode,'iir')
+elseif ~strcmp(mode,'fir')
     error('apply_equaliser:UnexpectedFirMethod', 'IIR 走 SOS 递推，请省略 FIR 卷积参数。');
 end
 
@@ -59,12 +59,33 @@ switch mode
         referenceDelay = min(D,N);
         xRef = [zeros(referenceDelay,1); x(1:N-referenceDelay)];
 
-        [convolve, info.convMethod] = select_fir_convolution(firMethod);
-        yLow  = fir_branch(x, bank.low,  convolve);
-        yMid  = fir_branch(x, bank.mid,  convolve);
-        yHigh = fir_branch(x, bank.high, convolve);
+        if any(strcmpi(firMethod,{'fft-combined','ola'}))
+            h = combined_fir(bank,gainDb);
+            if strcmpi(firMethod,'ola')
+                convolve = @conv_ola;
+            else
+                convolve = @conv_fft;
+            end
+            info.convMethod = [func2str(convolve) ' (combined)'];
+            y = fir_branch(x,h,convolve);
+            if all(g==1), y = xRef; end
+        else
+            [convolve, info.convMethod] = select_fir_convolution(firMethod);
+            yLow  = fir_branch(x, bank.low,  convolve);
+            yMid  = fir_branch(x, bank.mid,  convolve);
+            yHigh = fir_branch(x, bank.high, convolve);
+            y = xRef + (g(1)-1)*yLow + (g(2)-1)*yMid + (g(3)-1)*yHigh;
+        end
         info.delayApplied = D;
         info.xRef = 'delayed input (D = order/2)';
+
+    case 'iir-cascade'
+        assert(isequal(bank.gainDb,gainDb(:).'),'Redesign the cascade for the requested gains.');
+        y = x;
+        if any(gainDb), y = sosfilt(bank.sos,x); end
+        info.convMethod = 'sosfilt (cascade)';
+        info.delayApplied = 0;
+        info.xRef = 'input';
 
     case 'iir'
         xRef = x;
@@ -74,10 +95,8 @@ switch mode
         info.convMethod = 'sosfilt (成员3)';
         info.delayApplied = 0;
         info.xRef = 'input';
+        y = xRef + (g(1)-1)*yLow + (g(2)-1)*yMid + (g(3)-1)*yHigh;
 end
-
-% ---------- 三路组合 ----------
-y = xRef + (g(1)-1)*yLow + (g(2)-1)*yMid + (g(3)-1)*yHigh;
 y = y(:);
 
 info.peakAbs = max(abs(y));
