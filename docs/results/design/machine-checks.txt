@@ -1,0 +1,8 @@
+MEMBER 1 MACHINE CHECKS PASSED
+MATLAB 24.2.0.2806996 (R2024b) Update 3 on PCWIN64
+Spectrum CSVs: 3 matched
+Real-audio comparison rows: 4 matched
+WAVs: 9 aligned and read back; maximum PCM error 3.05e-05
+Direct convolution: 5/5
+FFT convolution: 5/5
+Evaluation: 7 accepted designs, 105 matching anchor rows
