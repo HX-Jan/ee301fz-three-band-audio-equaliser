@@ -2,7 +2,7 @@
 
 ## 输入和运行方式
 
-在仓库根目录打开 MATLAB，先运行公共自检，再运行本模块的三组实验。
+在仓库根目录打开 MATLAB，先运行公共自检，再运行本模块的实验。
 
 ```matlab
 cfg = setup_project();
@@ -11,9 +11,10 @@ check_fft_convolution();
 run_alias_demo();
 run_fft_timing();
 run_fft_crossover();
+run_convolution_handoff();   % 12 月 15 日交成员 7 的误差表与处理前后图
 ```
 
-`check_fft_convolution` 失败会直接报错；三个 `run_*` 把图和表写到 [results/fft-convolution](results/fft-convolution/)，可传入另一个输出目录保留旧结果。本模块单独运行不依赖其他成员，但成员 2 的 `design_fir_bank`、成员 4 的 `conv_direct` 进入路径后会自动改用，并在控制台注明来源，不会静默替换。
+`check_fft_convolution` 失败会直接报错；四个 `run_*` 把图和表写到 [results/fft-convolution](results/fft-convolution/)，可传入另一个输出目录保留旧结果。本模块单独运行不依赖其他成员，但成员 2 的 `design_fir_bank`、成员 4 的 `conv_direct` 进入路径后会自动改用，并在控制台注明来源，不会静默替换。
 
 本机为 **MATLAB 9.5.0.1586782 (R2018b) Update 8**，Signal Processing Toolbox 可用。绘图走 `save_plot_png`，优先用 `exportgraphics`，在 R2018b 上回退到 `print -dpng -r160`，因此同一份脚本在新旧版本都能出图。
 
@@ -97,11 +98,31 @@ run_fft_crossover();
 
 若要让 FFT 对编译内核也占优，需要两千抽头以上，或采用重叠相加/重叠保留并跨块复用同一组系数；整机层面更有效的做法仍是复用滤波器变换（复用后 11.41 ms）。
 
+## 12 月 15 日交接给成员 7
+
+按方案 12 月 15 日节点，成员 4、5 → 成员 7 交卷积误差表、耗时曲线以及语音与音乐的处理前后图。本模块这一侧的交付如下。
+
+| 交付 | 文件 | 内容 |
+| --- | --- | --- |
+| 卷积误差表 | [conv-error-table.csv](results/fft-convolution/conv-error-table.csv) | 12 行：短例、语音与音乐整段 480000 点、3×3 随机矩阵。每行给出 FFT 卷积对 `conv_direct` 和对 `conv` 的最大绝对误差与相对误差 |
+| 耗时曲线 | [timing.png](results/fft-convolution/timing.png)、[crossover.png](results/fft-convolution/crossover.png) 及对应 CSV | 见上文两节，数据取自同一次会话 |
+| 处理前后图（语音） | [speech-convolution-before-after.png](results/fft-convolution/speech-convolution-before-after.png) | 2.0–3.0 s 原音与 FIR 低通分支（513 抽头、FFT 卷积、已补偿 256 样点延迟）的波形对比，中间为 60 ms 放大，底部为整段 FFT 与直接卷积的残差 |
+| 处理前后图（音乐） | [music-convolution-before-after.png](results/fft-convolution/music-convolution-before-after.png) | 同上 |
+
+误差表最大相对误差 1.11e-15（阈值 1e-10）；整段语音对 `conv_direct` 为 2.64e-16，整段音乐为 7.77e-16。处理前后图只展示单个 FIR 低通分支，完整的整机均衡对比图在成员 1 的 `equaliser-comparison` 目录和成员 7 的评测里，两者不重复。
+
+重新生成：
+
+```matlab
+cfg = setup_project();
+run_convolution_handoff();
+```
+
 ## 已知问题与交接
 
 1. **`conv_direct` 已合入并自动接入**：`check_fft_convolution` 现在会额外做一次逐点对照（4.2e-16），计时表同时给出两个直接法基线。引用计时数据时必须写明是哪一个——对 `conv_direct` 是 43 倍加速，对 MATLAB `conv` 则慢 3.6 倍，两者都不假，但不能混用。
-2. **成员 7 的 `docs/results/evaluation/matlab/timing.csv` 第 9 列有乱码**：`conv_fft (鎴愬憳5)` 是 UTF-8 字节被按 GBK 读回的结果，应为 `conv_fft (成员5)`。数值不受影响，但报告如果直接贴该 CSV 会带出乱码，需要他们重新导出时指定 UTF-8，或我这边转码后提交。
-3. **成员 1 的 `run_spectrum_demo.m` 在 R2018b 上无法运行**：它使用了 `exportgraphics`（R2020a+）和 `tiledlayout`（R2019b+）。本模块用 `save_plot_png` 与 `subplot` 规避了同一问题。若联调机仍是 R2018b，成员 1 的两个调用需要回退写法，或全组统一到更新版本并记录版本号。
+2. **更正（此前误报）：成员 7 的 `docs/results/evaluation/matlab/timing.csv` 没有乱码。** 该文件是合法 UTF-8，`conv_fft (成员5)` 完全正确；此前我在终端用 PowerShell 默认编码（GBK）读取，才显示成 `鎴愬憳5`。文件本身不需要任何修改。以后检查中文 CSV 请显式按 UTF-8 读取。
+3. **MATLAB 版本在组内不统一**：成员 4、7 的记录是 R2024b，本人机器是 R2018b。本模块在两边都能运行：绘图经 `save_plot_png` 兼容（`exportgraphics` 在 R2018b 不存在时回退到 `print`），维护者另把绘图句柄数组改为 `gobjects(0,1)` 以兼容 R2024b。成员 1 的 `run_spectrum_demo.m` 在 R2018b 上会因缺少 `tiledlayout` 与 `exportgraphics` 而报错，但在 R2024b 上正常——这不是缺陷，只是版本差异；报告和复现说明里应写明所用版本。
 4. **计时存在跨会话漂移**：同一会话内重复运行稳定在几个百分点，换一个 MATLAB 会话后 524288 点 FFT 实测相差约 25%（3.94 ms 与 2.74 ms）。表中数据取自同一次会话，正式报告应整表重跑一次，不要拼接不同会话的行。
 5. `conv_fft` 只接受实向量，返回完整 `N+M-1` 点因果输出，不截断。成员 6 要等长输出时自行取前 N 点，且 FIR 的参考支路仍需补偿 `bank.delay`。
 6. `conv` 的返回方向不可靠：M = 1025 时它返回行向量，与列向量相减会广播成矩阵。本模块的对照一律先转列向量。
