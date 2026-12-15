@@ -1,6 +1,10 @@
 # EE301FZ 三频段音频均衡器
 
-**项目设计已定版。** 在 MATLAB 项目根目录运行 `run_equaliser_demo()`。查看[参数选择、信号流程和一键复验](docs/astra-design.md)、[选型对照图](docs/results/design/choices.png)与[七人分工](docs/astra-team-handoff.md)。本机验证不含真人听评、第二台设备出声或课程提交。
+**12 月 16 日设计定版** · [下载含音频与验收结果的完整包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/tag/astra-eq-2026.12.16) · [七人分工与截止时间](docs/astra-team-handoff.md) · [23 项任务表](docs/astra-tasks.csv)
+
+完整包请解压后在 MATLAB 中进入 `Project` 文件夹，克隆仓库的同学直接进入仓库根目录。运行 `run_equaliser_demo()` 打开均衡器。[设计与复现说明](docs/astra-design.md)包含参数、信号流程和一键复验方法。另见[选型图](docs/results/design/choices.png)与[实测摘要](docs/results/design/verified.json)。
+
+**下一步**　17 日 18:00 前各成员交英文小节和图表，18 日完成真人听评、报告合稿和有声样片，19 日完成异机实测。以上为组内节点，统一使用 `astra-eq-2026.12.16`。本机自动验收未覆盖真实设备出声和听感。
 
 **FIR and IIR Three-Band Audio Equaliser** 是 EE301FZ 小组项目。项目使用 MATLAB 实现低音、中音和高音可独立调节的 FIR 与 IIR 均衡器，用语音和音乐对比两套实现的频率响应、计算开销与延迟，并提供交互演示。
 
