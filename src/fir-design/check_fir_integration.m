@@ -1,4 +1,4 @@
-function checks=check_fir_integration()
+function checks=check_fir_integration(out)
 %CHECK_FIR_INTEGRATION Compare the current real equaliser with a FILTER oracle.
 % Short inputs explicitly exercise D >= N; group WAVs verify actual interfaces.
     cfg=project_config();
@@ -30,7 +30,7 @@ function checks=check_fir_integration()
     end
     checks=cell2table(rows,'VariableNames',{'Candidate','Input','Preset','Samples', ...
         'ConvolutionMethod','NormalizedError','Limit','Pass'});
-    out=fullfile(cfg.root,'docs','results','fir-design');
+    if nargin<1, out=fullfile(cfg.root,'docs','results','fir-design'); end
     if ~exist(out,'dir'),mkdir(out);end
     writetable(checks,fullfile(out,'integration_checks.csv'));
     fprintf('FIR integration: %d/%d passed; max error %.3g.\n', ...

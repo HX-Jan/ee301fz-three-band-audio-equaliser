@@ -30,6 +30,12 @@ cfg.fir.windows = {'hann', 'hamming'};
 cfg.iir.baselinePrototypeOrder = 2;
 cfg.iir.prototypeOrders = [2, 3, 4];
 
+% Offline demo profile. Keep historical seven-candidate defaults intact.
+cfg.demo.firMethod = 'fft-combined';
+cfg.demo.parallelOrder = 4;
+cfg.demo.peakQ = 0.35;
+cfg.demo.preset = 'P4';
+
 cfg.spectrum.leakageToneHz = [1000, 997];
 cfg.spectrum.frameSamples = [4800, 9600];
 cfg.spectrum.plotFftLength = 16384;

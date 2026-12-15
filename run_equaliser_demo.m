@@ -75,7 +75,12 @@ for k=1:6
 end
 meter(1).Tag='metrics';
 fig.UserData=struct('loadWav',@loadWav,'saveWav',@saveWav,'samples',@samples);
-preset.Value='P4'; setPreset();
+order.Value=cfg.fir.baselineOrder;
+win.Value=cfg.fir.baselineWindow;
+method.Value=cfg.demo.firMethod;
+proto.Value=cfg.demo.parallelOrder;
+quality.Value=cfg.demo.peakQ;
+preset.Value=cfg.demo.preset; setPreset();
 if strcmp(visibility,'on')
     movegui(fig,'center');
     fig.Visible='on';
@@ -140,23 +145,10 @@ end
             design_iir_bank(cfg,proto.Value)};
         b=banks{current};
         path=mode.Value;
-        if current==1
-            path=method.Value;
-            % Zero-pad to retain the whole aligned file, including short imports.
-            t=tic; y=apply_equaliser([x;zeros(b.delay,1)],g,'fir',b,path);
-            y=y(b.delay+1:end);
-        else
-            t=tic; y=apply_equaliser(x,g,path,b);
-        end
+        if current==1, path=method.Value; end
+        t=tic; y=eq_aligned(x,g,b,path);
         elapsed=toc(t)*1000;
-        pair=[x y];
-        scale=1;
-        if strcmp(protect.Value,'clip')
-            pair=min(max(pair,-1),1);
-        else
-            scale=min(1,.99/max(realmin,max(abs(pair),[],'all')));
-            pair=scale*pair;
-        end
+        [pair,scale]=eq_protect([x y],protect.Value,cfg.audio.playbackPeakLimit);
         frame=1:min(fs,numel(x));
         if numel(x)>=3*fs, frame=analysis_frame_indices(numel(x),fs); end
         response=eq_response(mode.Value,b,g,fs);
