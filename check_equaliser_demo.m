@@ -1,6 +1,7 @@
-function check_equaliser_demo(out)
+function check_equaliser_demo(out,saveScreens)
 %CHECK_EQUALISER_DEMO Exercise callbacks without opening audio hardware.
 cfg=setup_project();
+if nargin<2, saveScreens=true; end
 if nargin<1, out=fullfile(cfg.root,'docs','results','equaliser-demo'); end
 if ~isfolder(out), mkdir(out); end
 fig=run_equaliser_demo('off');
@@ -8,6 +9,9 @@ cleanup=onCleanup(@()delete(fig));
 fig.Position=[1 1 1920 1080];
 api=fig.UserData;
 assert(strcmp(fig.Visible,'off'));
+assert(getTag('order').Value==cfg.fir.baselineOrder && strcmp(getTag('window').Value,cfg.fir.baselineWindow));
+assert(getTag('prototype').Value==cfg.demo.parallelOrder && getTag('Q').Value==cfg.demo.peakQ);
+assert(strcmp(getTag('fir-convolution').Value,cfg.demo.firMethod) && strcmp(getTag('preset').Value,cfg.demo.preset));
 change('source',3);
 change('preset','stress');
 change('view','zoom');
@@ -92,6 +96,7 @@ fprintf('GUI PASS: all paths, clipping, harmonics, views and WAV round trip.\n')
     end
     function shot(name)
         drawnow;
+        if ~saveScreens, return; end
         path=fullfile(out,[name '.png']);
         exportapp(fig,path);
         a=imfinfo(path);
