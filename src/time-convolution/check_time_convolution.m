@@ -121,6 +121,23 @@ errorShort = max(abs(yShort - signals.conv.expectedLinear));
 assert(errorShort <= tolerance, ...
     'conv_direct([1;2;3],[1;-1]) must be [1;1;1;-3].');
 
+% Enforce the agreed non-empty column-vector interface in both positions.
+invalidCalls = { ...
+    @() conv_direct([], [1; -1]), ...
+    @() conv_direct([1, 2, 3], [1; -1]), ...
+    @() conv_direct([1; 2; 3], []), ...
+    @() conv_direct([1; 2; 3], [1, -1])};
+for k = 1:numel(invalidCalls)
+    rejected = false;
+    try
+        invalidCalls{k}();
+    catch
+        rejected = true;
+    end
+    assert(rejected, ...
+        'conv_direct must reject empty inputs and row vectors.');
+end
+
 if verbose
     fprintf('\nhand-worked result      : %s\n', format_vector(yShort));
     fprintf(['hand derivation:  y(0)=1*1=1\n' ...
@@ -211,15 +228,16 @@ if ~isfolder(outDir)
     mkdir(outDir);
 end
 
-x = xFull(:);                       %#ok<NASGU>  saved into the .mat file
-h = hFir(:);                        %#ok<NASGU>
-y = yFull(:);                       %#ok<NASGU>
-seed = cfg.conv.randomSeed;         %#ok<NASGU>
+% Save one shared (input, filter, output) triple for member 5.
+x = xFull(:);
+h = hFir(:);
+y = yFull(:);
+seed = cfg.conv.randomSeed;
 meta = struct('note', ...
     'Shared by member 4 (time-convolution) to member 5 (fft-convolution). ' ...
     , 'N', numel(x), 'M', numel(h), 'expectedLength', numel(y), ...
     'randomSeed', seed, 'filterDesign', firSource, ...
-    'relErrorVsBuiltInConv', crossError); %#ok<NASGU>
+    'relErrorVsBuiltInConv', crossError);
 
 matFile = fullfile(outDir, 'cross_check_data_member5.mat');
 save(matFile, 'x', 'h', 'y', 'seed', 'meta');
