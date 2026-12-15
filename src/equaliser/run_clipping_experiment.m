@@ -7,8 +7,8 @@ function results = run_clipping_experiment(outputDir)
 %      写入 clipping-summary.csv；并校验 P0（全平）不会触发余量处理。
 %
 %   2) 削波压力单音（cfg.stress：100 Hz、输入峰值 0.95、低频 +12 dB）× FIR/IIR：
-%      保存三个 WAV —— raw（原始输出，数值评测用）、clip（故意硬削波，演示用）、
-%      margin（整段等比缩到 cfg.audio.playbackPeakLimit = 0.99，余量验证用）；
+%      用 MAT 保存原始浮点输出 y、采样率 fsHz 与 info，供数值评测。
+%      clip WAV 用于故意硬削波演示，margin WAV 用于余量播放验证。
 %      自动验证余量版峰值不超过 0.99，并导出对比图 clipping-comparison.png。
 %
 %   运行（仓库根目录，先 addpath）：
@@ -96,10 +96,11 @@ for modeIdx = 1:2
     assert(max(abs(yMargin)) <= cfg.audio.playbackPeakLimit + 1e-12, ...
         '%s 余量版峰值 %.4f 超过 %.2f', modeTag, max(abs(yMargin)), cfg.audio.playbackPeakLimit);
 
-    audiowrite(fullfile(outputDir, sprintf('stress-%s-raw.wav',    tag)), y,       cfg.fsHz, 'BitsPerSample', 16);
+    fsHz = cfg.fsHz;
+    save(fullfile(outputDir, sprintf('stress-%s-raw.mat', tag)), 'y', 'fsHz', 'info');
     audiowrite(fullfile(outputDir, sprintf('stress-%s-clip.wav',   tag)), yClip,   cfg.fsHz, 'BitsPerSample', 16);
     audiowrite(fullfile(outputDir, sprintf('stress-%s-margin.wav', tag)), yMargin, cfg.fsHz, 'BitsPerSample', 16);
-    fprintf('[%s] 峰值 %.3f，超满刻度 %d/%d 点，余量倍率 %.4f；raw/clip/margin 三个 WAV 已保存\n', ...
+    fprintf('[%s] 峰值 %.3f，超满刻度 %d/%d 点，余量倍率 %.4f；原始 MAT 和两种播放 WAV 已保存\n', ...
         modeTag, info.peakAbs, info.numOverFullScale, numel(y), scale);
 
     results.(tag) = struct('peakAbs', info.peakAbs, ...
@@ -124,8 +125,9 @@ for k = 1:3
     plot(t, data{k}(idx), 'b-');
     hold on;
     yline( 1, '--');  yline(-1, '--');
-    ylim([-1.1 1.1]);  grid on;
-    ylabel(labels{k});
+    peak = 1.05 * max(1,max(abs(data{k})));
+    ylim([-peak peak]); grid on;
+    ylabel('幅度'); title(labels{k});
 end
 xlabel(tl, '时间（秒）');
 title(tl, sprintf('削波压力单音：FIR，%g Hz，输入峰值 %.2f，增益 [%+d %+d %+d] dB', ...

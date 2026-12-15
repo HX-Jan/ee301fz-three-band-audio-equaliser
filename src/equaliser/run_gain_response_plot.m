@@ -20,14 +20,16 @@ end
 bankFIR = design_fir_bank(cfg, cfg.fir.baselineOrder, cfg.fir.baselineWindow);
 bankIIR = design_iir_bank(cfg, cfg.iir.baselinePrototypeOrder);
 
-fGrid = logspace(log10(20), log10(20000), 2400);
+fGrid = unique([logspace(log10(20), log10(20000), 2400), ...
+    cfg.crossoverHz, cfg.eval.anchorHz]).';
 w = 2*pi*fGrid/cfg.fsHz;
 anchors = cfg.eval.anchorHz;
 colors = lines(4);
 
 % ---------- 计算机整机复数频响 ----------
 nP = numel(cfg.presetNames);
-Htot = struct('fir', zeros(numel(fGrid), nP), 'iir', zeros(numel(fGrid), nP));
+Htot.fir = complex(zeros(numel(fGrid), nP));
+[~, Htot.iir] = iir_bank_response(bankIIR, fGrid, cfg.presetsDb);
 for p = 1:nP
     g = 10.^(cfg.presetsDb(p,:) / 20);   % [gL gM gH]
     % FIR 分支
@@ -36,11 +38,7 @@ for p = 1:nP
     H3 = freqz(bankFIR.high, 1, w);
     HrefF = exp(-1j*w*bankFIR.delay);
     Htot.fir(:,p) = HrefF + (g(1)-1)*H1 + (g(2)-1)*H2 + (g(3)-1)*H3;
-    % IIR 分支（计入 zp2sos 整体增益）：SOS -> 传递函数，避免 freqz 歧义
-    H1 = bankIIR.low.gain  * iir_branch_response(bankIIR.low , w);
-    H2 = bankIIR.mid.gain  * iir_branch_response(bankIIR.mid , w);
-    H3 = bankIIR.high.gain * iir_branch_response(bankIIR.high, w);
-    Htot.iir(:,p) = 1 + (g(1)-1)*H1 + (g(2)-1)*H2 + (g(3)-1)*H3;
+
 end
 
 % ---------- 打印三个验收频点：目标 vs 实测 ----------
@@ -54,7 +52,7 @@ for p = 2:nP   % P1–P4（P0 为全平）
         else
             tgt = cfg.presetsDb(p,3);
         end
-        [~, ia] = min(abs(fGrid - a));
+        ia = find(fGrid == a,1);
         mF = 20*log10(abs(Htot.fir(ia,p)));
         mI = 20*log10(abs(Htot.iir(ia,p)));
         fprintf('%-3s @ %5g Hz | 目标 %+3d dB | FIR %+6.2f dB (偏差 %+5.2f) | IIR %+6.2f dB (偏差 %+5.2f)\n', ...
@@ -82,6 +80,7 @@ for m = 1:2
         xline(ax, a, ':', 'Color', [0.8 0.8 0.8], 'HandleVisibility', 'off');
     end
     hold(ax, 'off');
+    ax.XScale = 'log';
     grid(ax, 'on');
     xlim(ax, [20 20000]);
     ylim(ax, [-15 15]);
@@ -95,12 +94,7 @@ exportgraphics(fig, pngFile, 'Resolution', 150);
 close(fig);
 
 results.figure = pngFile;
+results.frequencyHz = fGrid;
+results.response = Htot;
 fprintf('\n对比图已保存：%s\n', pngFile);
-end
-
-function H = iir_branch_response(branch, w)
-%IIR_BRANCH_RESPONSE 单支路复数频响：zp2sos 的 SOS 先转传递函数再求 freqz
-[b, a] = sos2tf(branch.sos);
-H = freqz(b, a, w);
-H = H(:);
 end
