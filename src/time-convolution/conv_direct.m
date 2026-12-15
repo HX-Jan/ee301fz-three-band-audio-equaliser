@@ -26,8 +26,8 @@ function y = conv_direct(x, h)
 %   causal signal keep the first N samples themselves (see the equaliser,
 %   member 6; the agreed interface documents this explicitly).
 %
-%   Both inputs must be non-empty real vectors; they are converted to double
-%   and flattened to columns.
+%   Both inputs must be non-empty real column vectors; they are converted to
+%   double without changing their shape.
 %
 %   Example
 %       x = [1;2;3];
@@ -38,13 +38,13 @@ function y = conv_direct(x, h)
 
 narginchk(2, 2);
 
-validateattributes(x, {'double','single'}, {'vector','nonempty','real'}, ...
+validateattributes(x, {'double','single'}, {'column','nonempty','real'}, ...
     mfilename, 'x', 1);
-validateattributes(h, {'double','single'}, {'vector','nonempty','real'}, ...
+validateattributes(h, {'double','single'}, {'column','nonempty','real'}, ...
     mfilename, 'h', 2);
 
-x = double(x(:));
-h = double(h(:));
+x = double(x);
+h = double(h);
 
 N = numel(x);
 M = numel(h);

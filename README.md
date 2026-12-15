@@ -20,6 +20,7 @@ signals = reference_signals(cfg);
 - [工程约定](docs/project-conventions.md)给出符号、频谱标度、滤波结构、函数接口、卷积长度和评测口径。
 - [音频与频谱实验](docs/member-1-audio-analysis.md)提供两段参考音频的实测图表、频谱泄漏实验和均衡器输出对比的运行方法。
 - [IIR 滤波器与阶数实验](docs/member-3-iir-design.md)提供三支路 SOS、稳定性与频响验证、成员交接接口和复现实验命令。
+- [直接时域卷积](docs/results/time-convolution/report_section.md)提供逐位移手算、正确性核验、九组 `timeit` 实测数据和成员 5／6 交接接口。
 
 - [频域卷积与循环混叠](docs/member-5-fft-convolution.md)提供补零实验、与时域结果的误差对照、计时表和 FFT 何时更快的交叉点数据。
 
