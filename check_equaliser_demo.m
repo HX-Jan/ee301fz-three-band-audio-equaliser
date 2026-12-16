@@ -2,17 +2,25 @@ function check_equaliser_demo(out,saveScreens)
 %CHECK_EQUALISER_DEMO Exercise callbacks without opening audio hardware.
 cfg=setup_project();
 if nargin<2, saveScreens=true; end
-if nargin<1, out=fullfile(cfg.root,'docs','results','equaliser-demo'); end
+if nargin<1, out=fullfile(cfg.root,'docs','results','equaliser-demo-ui'); end
 if ~isfolder(out), mkdir(out); end
 fig=run_equaliser_demo('off');
 cleanup=onCleanup(@()delete(fig));
 fig.Position=[1 1 1920 1080];
+% An invisible figure can defer its resize callback until the first interaction.
+drawnow;
+fig.SizeChangedFcn(fig,[]);
 api=fig.UserData;
 assert(strcmp(fig.Visible,'off'));
 assert(getTag('order').Value==cfg.fir.baselineOrder && strcmp(getTag('window').Value,cfg.fir.baselineWindow));
 assert(getTag('prototype').Value==cfg.demo.parallelOrder && getTag('Q').Value==cfg.demo.peakQ);
 assert(strcmp(getTag('fir-convolution').Value,cfg.demo.firMethod) && strcmp(getTag('preset').Value,cfg.demo.preset));
+assert(isequal(getTag('language').ItemsData,{'zh','en'}));
+checkLabels('zh');
+shot('zh-default');
+toggle('en'); toggle('zh');
 change('source',3);
+toggle('en');
 change('preset','stress');
 change('view','zoom');
 assert(max(abs(api.samples()),[],'all')<=.99+eps);
@@ -21,13 +29,13 @@ h=getTag('output');
 assert(nnz(h.YData==1)>250 && nnz(h.YData==-1)>250);
 pair=api.samples();
 assert(isequal(h.YData(:),pair(23281:24720,2)));
-shot('clip-wave');
+shot('en-clip-wave');
 change('view','spectrum');
 h=getTag('output');
 for freq=[300 500 700]
     assert(h.YData(h.XData==freq)>-30 && h.YData(h.XData==freq+100)<-80);
 end
-shot('clip-harmonics');
+shot('en-clip-harmonics');
 change('playback','limit');
 h=getTag('output');
 assert(h.YData(h.XData==300)<-80);
@@ -49,10 +57,14 @@ assert(strcmp(getTag('fir-convolution').Enable,'off'));
 for n=[2 3 4], change('prototype',n); end
 change('overlay',true);
 change('view','power');
-shot('topologies');
+assert(strcmp(getTag('signal-note').Text,'Full / Welch'));
+toggle('zh');
+assert(strcmp(getTag('signal-note').Text,'全段 / Welch'));
+toggle('en');
+shot('en-topologies');
 change('preset','All6');
 change('view','welch');
-shot('flatness');
+shot('en-flatness');
 change('overlay',false);
 change('system','roots');
 change('system','phase');
@@ -65,7 +77,11 @@ change('system','delay');
 change('view','stft');
 assert(strcmp(getTag('processed-axes').Visible,'on'));
 assert(numel(findall(fig,'Type','image'))==2);
-shot('speech-stft');
+assert(strcmp(getTag('signal-note').Text,'Full / PSD (dB/Hz)'));
+toggle('zh');
+assert(strcmp(getTag('signal-note').Text,'全段 / PSD (dB/Hz)'));
+toggle('en');
+shot('en-speech-stft');
 change('view','wave');
 change('listen','frame');
 assert(size(api.samples(),1)==cfg.fsHz);
@@ -73,6 +89,7 @@ change('listen','full');
 assert(size(api.samples(),1)==10*cfg.fsHz);
 for band=cfg.bandNames, change(band{1},2.3); assert(getTag(band{1}).Value==2); end
 assert(strcmp(getTag('preset').Value,'custom'));
+toggle('zh'); toggle('en');
 change('preset','P0');
 in=[tempname '.wav']; dest=[tempname '.wav'];
 audiowrite(in,[.5*sin((1:22050)'*.1) zeros(22050,1)],44100);
@@ -86,7 +103,103 @@ assert(max(abs(data(:,2)-data(:,1)))>.01);
 api.saveWav(dest);
 [x,fs]=audioread(dest);
 assert(fs==48000 && max(abs(x-data(:,2)))<2^-22);
-fprintf('GUI PASS: all paths, clipping, harmonics, views and WAV round trip.\n');
+assert(audioinfo(dest).BitsPerSample==24);
+assert(strcmp(getTag('source').Items{4},'Imported (WAV)'));
+for extension={'flac','mp3','m4a'}
+    checkImport(extension{1});
+end
+before=api.samples();
+failed=false;
+try
+    api.loadAudio([tempname '.wav']);
+catch
+    failed=true;
+end
+assert(failed && isequal(before,api.samples()));
+fprintf('GUI PASS: all paths, clipping, harmonics, views, bilingual controls and audio round trips.\n');
+
+    function checkImport(ext)
+        path=[tempname '.' ext]; target=[tempname '.wav'];
+        remove=onCleanup(@()removeFiles(path,target));
+        t=(0:22049)'/44100;
+        stereo=[.40*sin(2*pi*100*t) .12*sin(2*pi*1000*t)];
+        try
+            audiowrite(path,stereo,44100);
+        catch ex
+            if strcmp(ext,'flac'), rethrow(ex); end
+            fprintf('SKIP %s fixture encoder unavailable (%s)\n',ext,ex.identifier);
+            return
+        end
+        [decoded,rate]=audioread(path);
+        expected=resample(mean(decoded,2),cfg.fsHz,rate);
+        change('preset','P0');
+        api.loadAudio(path);
+        raw=api.samples();
+        assert(isequal(size(raw),[numel(expected) 2]) && max(abs(raw(:,1)-expected))<1e-10);
+        assert(isequal(raw(:,1),raw(:,2)) && getTag('source').Value==4);
+        assert(strcmp(getTag('source').Items{4},sprintf('Imported (%s)',upper(ext))));
+        change('preset','P4');
+        processed=api.samples();
+        assert(max(abs(processed(:,2)-processed(:,1)))>.01);
+        toggle('zh');
+        assert(strcmp(getTag('source').Items{4},sprintf('外部音频 (%s)',upper(ext))));
+        toggle('en');
+        api.saveWav(target);
+        meta=audioinfo(target);
+        assert(meta.SampleRate==48000 && meta.NumChannels==1 && meta.BitsPerSample==24);
+        err=max(abs(audioread(target)-processed(:,2)));
+        assert(err<2^-22);
+        fprintf('%s PASS: %d Hz stereo to %d mono samples, WAV 24-bit error %.3g\n',...
+            upper(ext),rate,numel(expected),err);
+    end
+    function values=state()
+        tags={'source','mode','order','window','fir-convolution','prototype','Q',...
+            'preset','low','mid','high','playback','listen','system','view','overlay'};
+        values=cellfun(@(tag)getTag(tag).Value,tags,'UniformOutput',false);
+    end
+    function toggle(lang)
+        audioBefore=api.samples();
+        controlsBefore=state();
+        change('language',lang);
+        assert(isequal(controlsBefore,state()) && isequal(audioBefore,api.samples()));
+        checkLabels(lang);
+    end
+    function checkLabels(lang)
+        assert(strcmp(getTag('language').Value,lang));
+        t=eq_ui_text(lang);
+        assert(strcmp(fig.Name,t.window) && strcmp(getTag('heading').Text,t.heading));
+        assert(contains(getTag('status').Text,t.mono) && strcmp(getTag('overlay').Text,t.overlay));
+        tags={'play-original','play-processed','stop','import','export'};
+        for j=1:5, assert(strcmp(getTag(tags{j}).Text,t.buttons{j})); end
+        labels={'metrics','meter-2','meter-3','meter-4','meter-5','meter-6'};
+        for j=1:6
+            pattern=regexprep(t.metrics{j},'%[.0-9]*[fd]','.*');
+            assert(~isempty(regexp(getTag(labels{j}).Text,['^' pattern '$'],'once')));
+        end
+        fields={'Text','Items','String','Tooltip'};
+        stringsToCheck=string(fig.Name);
+        for j=1:numel(fields)
+            key=fields{j};
+            objects=findall(fig,'-property',key);
+            for n=1:numel(objects)
+                v=objects(n).(key);
+                if ischar(v) || isstring(v) || iscellstr(v)
+                    v=string(v);
+                    stringsToCheck=[stringsToCheck;v(:)]; %#ok<AGROW>
+                end
+            end
+        end
+        allText=char(join(stringsToCheck,newline));
+        assert(~contains(lower(allText),'astra'));
+        if strcmp(lang,'en')
+            assert(isempty(regexp(allText,'[一-鿿]','once')),'Chinese text in English mode.');
+            assert(strcmp(fig.Name,'Three-Band Audio Equaliser  |  EE301FZ'));
+            assert(strcmp(getTag('import').Text,'Import Audio'));
+        else
+            assert(strcmp(fig.Name,'三频段音频均衡器  |  EE301FZ'));
+            assert(strcmp(getTag('import').Text,'导入音频'));
+        end
+    end
     function h=getTag(tag)
         h=findall(fig,'Tag',tag);
         assert(isscalar(h),'Missing or duplicate tag %s',tag);
