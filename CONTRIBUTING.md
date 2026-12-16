@@ -8,62 +8,40 @@
 2. 组员用被邀请的账号打开通知或邀请链接并接受。公开仓库可以直接浏览，能浏览只说明具有读取权限。
 3. 在 PowerShell 运行 `git --version`。使用 GitHub CLI 的组员也可运行 `gh auth status`，确认终端登录的是被邀请的账号。使用 Git Credential Manager 时，在首次推送弹出的 GitHub 页面用同一账号登录。
 
-## 2. 克隆仓库并创建个人分支
+## 2. 从最新主分支开始
 
-已克隆的组员进入原目录，从 `git switch main` 开始。以下以成员 1 为例。
+只有 `origin/main` 用于启动新任务。发布 ZIP、组员旧分支、早期 PR 和实验中的提交号仅供复现。初次使用先运行 `git clone https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git`，再进入仓库。已有克隆的同学先用 `git status` 检查并保存自己的改动。以下以成员 1 的新任务为例，每项任务使用未占用的分支名。
 
 ```powershell
-git clone https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git
-Set-Location ee301fz-three-band-audio-equaliser
-git switch main
-git pull --ff-only origin main
-git switch -c member-1/audio-analysis
-git status --short --branch
+if (git status --porcelain) { throw '请先保存本地修改' }
+git fetch origin main
+if ($LASTEXITCODE) { throw '无法获取 main' }
+git switch --no-track -c member-1/audio-review-r2 origin/main
+if ($LASTEXITCODE) { throw '请检查分支名称和工作区' }
+git rev-parse HEAD
 ```
 
-最后一条命令应显示 `## member-1/audio-analysis`。其他组员用各自的编号和模块命名分支。源码目录和计划入口见 [两周执行计划](docs/project-plan-2026-12-07-to-21.md)。
+若旧分支已有成果，先保留该分支。在新分支中只移植所需改动，例如单个独立提交可用 `git cherry-pick -x <提交号>`。不要把旧仓库整目录覆盖到新分支。若是仍在开发的当前 PR，在该分支保存修改后运行 `git fetch origin main`、`git merge origin/main`。手动处理冲突，复核主分支的新接口和数据，重跑测试。
 
-## 3. 在 MATLAB 验证后提交代码
+## 3. 提交前检查
 
-1. 在自己的模块目录写代码。打开 MATLAB，把当前文件夹设为仓库根目录。
-2. 用 `ver` 确认 Signal Processing Toolbox 已安装，再运行 `cfg = setup_project(); check_project_setup();`。按执行计划运行模块入口，记录输入、参数、关键输出和误差。共享参数、符号和测量口径见[工程约定](docs/project-conventions.md)。
-3. 查看工作区改动，只暂存本次模块需要的文件。音频素材随提交提供出处和可公开使用的依据。课程手册、含个人信息的报告和账号凭据保存在各自的本地资料目录。
+- 查看[七人交接表](docs/astra-team-handoff.md)。运行设计使用 [Astra 复验说明](docs/astra-design.md)。改动 DSP、GUI 或测试脚本时，附上同一版本的 MATLAB 与 SciPy 结果，分开说明自动、异机、真人证据。
+- 保留公共 WAV 和历史实验文件。测量输出使用新目录，更新结果时单独标注提交号、版本及实验口径。含身份信息的报告、听评原表、录屏与回执留在组内。
+- `git add` 只暂存目标文件，检查 `git diff --cached --stat` 和 `git diff --cached --check` 后再提交。下列命令检查**已提交**的分支，使用 Python 3.10 或更新版本，无第三方依赖。
 
 ```powershell
-git status --short
-git diff -- src/audio-analysis
-git add -- src/audio-analysis
-git diff --cached --stat
-git diff --cached --check
-git commit -m "Add audio spectrum analysis"
+git fetch origin main
+if ($LASTEXITCODE) { throw '无法获取 main' }
+python -I scripts/check_version.py origin/main HEAD
+if ($LASTEXITCODE) { throw '请先解决版本检查错误' }
 git push -u origin HEAD
 ```
 
-用自己的模块路径替换示例路径。若本次还需要提交明确属于本模块的测试输入或说明，使用 `git add -- <文件路径>` 单独暂存。成功推送后，GitHub 的分支列表里会出现个人分支。
+## 4. PR 与合并
 
-## 4. 创建 PR 并根据反馈更新
+1. 以 `main` 为目标创建 PR，按模板写明负责模块、验证命令和结果，标注历史材料来源。
+2. 等待 **Astra version guard**。检查使用 PR 实际提交与目标提交，要求包含当前主分支，核对核心文件是否缺失、是否恢复主分支历史文件、是否存在同名 MATLAB 入口、关键调用是否齐全、原始 WAV 和存档实验是否被改写。只对 Git 内容做静态核对，不能代替 MATLAB 或听测。
+3. 如果主分支推进，在 PR 分支合入最新 `origin/main` 后再次推送。若旧代码已被手动复制回来，单纯更新分支仍可能失败。逐个查看 `git diff origin/main HEAD -- <文件路径>`，保留当前实现，仅重新应用需要的修改。若有冲突，先解决冲突再重跑检查。
+4. 仓库所有者核对目标提交、PR 最新提交、变更列表和对应实测结果。仅在同步且检查通过后选择 **Squash and merge**。如有新增提交，重新核对。合并后下一项任务从第 2 步新建分支。
 
-1. 打开 [Pull requests](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pulls)，选择 **New pull request**。
-2. 将 **base** 设为 `main`，将 **compare** 设为自己的分支。检查 **Files changed**，确认改动范围和文件正确。
-3. 点击 **Create pull request**。标题写清模块和改动。正文给出执行入口、使用参数、运行方式、主要结果和已知问题。实验图表可附在正文。
-4. 有修改时，在原分支继续提交并运行 `git push`。GitHub 会把新提交自动更新到同一个 PR。
-5. 若需要同步 `main`，先保存并提交当前工作，再在个人分支执行 `git fetch origin` 和 `git merge origin/main`。解决冲突、重跑受影响的实验，再推送个人分支。
-
-PR 正文可以按以下顺序写。
-
-- **实现内容**写清本次完成了哪个功能，对应执行计划中的哪一项。
-- **复现步骤**给出 MATLAB 入口、依赖、输入和参数，以及运行后的预期现象。
-- **验证结果**附上输出、图表、误差或实测耗时。写清仍需验证的内容。
-
-## 5. 所有者审核和合并
-
-1. 打开待合并的 PR，确认目标分支是 `main`。检查 **Files changed**，按正文说明复现关键信号处理或评测结果。
-2. 核对通过后，由 `HX-Jan` 使用该 PR 的合并例外，选择 **Squash and merge**，让一次交付在 `main` 上对应一个提交。使用 GitHub CLI 时，可以在仓库目录运行 `gh pr merge 42 --squash --admin`。把 `42` 换成已审核的 PR 编号。这个权限只在 PR 合并时生效。
-3. PR 页面显示 **Merged** 后，组员再次执行 `git switch main` 和 `git pull --ff-only origin main`，再为下一项任务开新分支。
-
-| 遇到的问题 | 处理方式 |
-| --- | --- |
-| 推送个人分支时出现 `403` 或 `Permission denied` | 检查邀请状态、实际登录账号和 `git remote -v`，确认在向本项目仓库推送。 |
-| 推送提示 `GH013` 或分支受保护 | 用 `git branch --show-current` 检查所在分支。若刚在本地 `main` 提交了改动，用 `git switch -c` 创建个人分支保留这些提交，再推送个人分支并发起 PR。 |
-| PR 显示 `There isn’t anything to compare` | 确认 compare 是个人分支，该分支已推送且有相对 `main` 的新提交。 |
-| PR 提示有冲突 | 在个人分支同步 `origin/main`，解决冲突并验证后重新推送。 |
+GitHub 的版本检查和所有者合并权限分别生效。不要为解决旧分支问题改动规则或强制推送。遇到权限错误时核对登录账号、个人分支和 `git remote -v`。

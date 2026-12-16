@@ -1,5 +1,7 @@
 # 成员 3｜IIR 三频段滤波与稳定性
 
+> 并联 IIR 模块记录。串联 IIR 与整机定版数据另见下方链接。 [当前设计与复验](astra-design.md) · [定版计时](results/design/timing.csv)
+
 [整机复跑、选型交接与两分钟答辩](member-3-iir-closeout.md)
 
 ## 运行和交接

@@ -2,7 +2,7 @@
 
 **执行期为 2026 年 12 月 16–27 日。** 时间均为北京时间。16–21 日沿用[原计划](project-plan-2026-12-07-to-21.md)的节点，具体时刻及 22–26 日安排为组内交接时间。手册第 4 页列出 **12 月 27 日提交一份小组报告和一个演示视频**，个人面试暂定 12 月 31 日。成员 7 负责核对课程平台的具体时间、时区和提交要求。
 
-**全组使用 [astra-eq-2026.12.16](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/tag/astra-eq-2026.12.16)。** 在发布页下载完整 ZIP，解压后从 `Project` 运行软件，`Evidence` 存放验收数据和音频。GitHub 自动生成的 Source code 压缩包只含仓库文件。下载[23 项任务表](astra-tasks.csv)，在组内副本按负责人筛选，交付后由接收人核验并登记结果。
+**全组使用 [astra-eq-2026.12.16-r2](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/tag/astra-eq-2026.12.16-r2)。** 在发布页下载完整 ZIP，解压后从 `Project` 运行软件，`Evidence` 存放验收数据和音频。GitHub 自动生成的 Source code 压缩包只含仓库文件。下载[23 项任务表](astra-tasks.csv)，在组内副本按负责人筛选，交付后由接收人核验并登记结果。
 
 | 成员 | 先交什么 | 后续责任 | 任务编号 |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@
 | **1 · 音频与频谱** | 更新[音频小节](member-1/report-section-en.md)，核对素材授权、时间段、泄漏和频谱标度。16 日给 6 准备试听包，18 日协助收表，19 日主操作异机复现。 | 交[语音](results/evaluation/extended/speech.png)和[音乐](results/evaluation/extended/music.png)图注，对照[功率表](results/evaluation/extended/power.csv)解释 P4 音乐中频为何只变化约 −0.24 dB。核对 Harris 文献。 |
 | **2 · FIR** | 在[原小节](member-2/report-section-en.md)补 256、512、1024 阶和四窗对照。用公共配置核验 sinc 与 fir1、对称性及互补冲激，向 6、7 说明主展示参数。 | 交[四窗图](results/evaluation/extended/windows.png)及[数据](results/evaluation/extended/windows.csv)。能解释 512 阶对应 513 抽头、256 点延迟，以及矩形窗和 Blackman 的过渡带取舍。核对 Parks–McClellan 文献。 |
 | **3 · IIR** | 在[原 IIR 分析](member-3-iir-closeout.md)上补充串联架构英文小节。对比 2、3、4 阶并联与三节串联，核对极点、预畸变、P0 直通与正负增益互逆。 | 交[整机对照图](results/evaluation/extended/systems.png)，从复响应推导 P1 在 250 Hz 的 −10.57 和 +3.00 dB。解释 All6 残余纹波及 Q 的取舍。核对 Rämö 等人的方法与本组基线的区别。 |
-| **4 · 时域卷积** | [PR #24](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pull/24) 的两份源码已按 `f22fdfb` 纳入。与 7 单独复核其文档和实验附件，保留历史原件。把[时域小节](results/time-convolution/report_section.md)和[同输入误差表](results/design/convolution.csv)交给 5、7。 | 展开短例得到 `[1;1;1;-3]`，说明完整输出长度与整机截断位置。保留 5/5 回归结果，注明自编直接法与内置 conv 的角色。和 5 共签一张同输入、同系数的误差表。 |
+| **4 · 时域卷积** | [PR #24](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pull/24) 的两份源码已按 `f22fdfb` 纳入。和 7 从当前 main 新开分支，只移植待采纳的说明。实验附件另存独立目录，保留历史原件。把[时域小节](results/time-convolution/report_section.md)和[同输入误差表](results/design/convolution.csv)交给 5、7。 | 展开短例得到 `[1;1;1;-3]`，说明完整输出长度与整机截断位置。保留 5/5 回归结果，注明自编直接法与内置 conv 的角色。和 5 共签一张同输入、同系数的误差表。 |
 | **5 · 频域卷积** | 扩充[FFT 小节](member-5-fft-convolution.md)，复核补零不足的混叠、三路 FFT、合成 FFT 和 OLA。给 6 一张演示用对比表，给 7 交误差、计时和 Stockham 文献核对结果。 | FFT 原检查 5/5。用 4 的参考结果核对 OLA 完整尾部和非整帧输入，相对误差 ≤ 1e−12。能区分 2048 点帧的采集时间、滤波群延迟和 [timeit 实测](results/design/timing.csv)。 |
 | **6 · 整机与视频** | 写整机交互与削波小节，画清输入、三种架构、保护、播放及导出的信号流程。组织盲听，负责录音录屏、剪辑和修复现场问题。17 日 22:00 前交初录，18 日交有声样片。 | 按[场景表](equaliser-demo.md)演示三滑块、三架构、四条 FIR 路径、原音与处理后试听、250 Hz 凹陷、±1 平顶和奇次谐波。复查导出 WAV，提交可播放视频与各场景时间码。 |
 | **7 · 评测与总报告** | 汇总 2、3、6 的参数决定，复核[评测小节](member-7/report-section-en.md)及 Välimäki 与 Reiss 的文章编号 129。结合[五篇英文评述](literature-review-5-articles.md)整合 IEEE 报告，管理版本表、问答记录与提交回执。 | 核对 96 条整机响应、288 行分频段结果、32 组计时和[独立复核](results/design/verified.json)。检查封面、150–250 词单段摘要、框图与流程图、两节五篇综述、实验分析、局限、结论和 IEEE 引用。 |
@@ -52,7 +52,7 @@
 git clone https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git astra-acceptance
 if ($LASTEXITCODE) { throw '克隆失败' }
 Set-Location astra-acceptance
-$revision = 'astra-eq-2026.12.16'
+$revision = 'astra-eq-2026.12.16-r2'
 git switch --detach $revision
 if ($LASTEXITCODE) { throw '无法切换到指定提交' }
 git rev-parse HEAD

@@ -1,5 +1,7 @@
 # 组员 1 异机复现和小组试听验收
 
+> 本页仅覆盖原试听包。完整异机验收另按[交接表](../astra-team-handoff.md)执行，保留真实记录。 [当前设计与复验](../astra-design.md) · [定版计时](../results/design/timing.csv)
+
 ## 异机复现
 
 由组员 1 或 7 在另一台电脑执行。需要 Git、MATLAB 和 Signal Processing Toolbox。公共语音和音乐随仓库下载。

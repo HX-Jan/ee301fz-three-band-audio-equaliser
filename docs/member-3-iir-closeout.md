@@ -1,5 +1,7 @@
 # 成员 3｜联调验收与答辩
 
+> 并联 IIR 阶段记录。二阶用于原盲听，四阶用于分界相消演示，串联使用 Q=0.35。 [当前设计与复验](astra-design.md) · [定版计时](results/design/timing.csv)
+
 [设计报告、系数与扫频实验](member-3-iir-design.md)
 
 ## 交付和复跑
@@ -47,7 +49,7 @@ flowchart LR
 
 核心区最大误差取 P1–P4 的全部核心区网格点。峰谷差取每个预设在每个分界的 ±⅓ 倍频程窗口内的最大与最小增益之差，再取两处分界及所有预设的最大值。原型二阶同时降低核心区最大误差、分界窗口峰谷差和实现节数。三阶的三个代表点最接近目标，整条曲线的分界凹陷更深。四阶在 P1 的 250 Hz、P3 的 2500 Hz 均为 −10.57 dB。 [原生核心区数据](results/iir-design/matlab/core-errors.csv) · [原生分界数据](results/iir-design/matlab/crossovers.csv)
 
-同机对照用同一代码入口、两段 480000 点音频和 P4，预热后使用 `timeit`。当前快照使用 512 阶 Hamming 参考 FIR、内置 `conv` 回退及成员 3 的正式 IIR。音频对照同时复跑语音 P2 和音乐 P1，与组员 1 的比较方式一致。组员 2、5 的正式模块接入后可用相同命令重测。 [同机预览计时](results/iir-design/integration/comparison-timing.csv) · [语音与音乐对照](results/iir-design/integration/comparison-metrics.csv)
+同机对照用同一代码入口、两段 480000 点音频和 P4，预热后使用 `timeit`。本次早期快照使用 512 阶 Hamming 参考 FIR、内置 `conv` 回退及成员 3 的正式 IIR。音频对照同时复跑语音 P2 和音乐 P1，与组员 1 的比较方式一致。之后已用正式 FIR 和 FFT 完成整机复测。 [同机预览计时](results/iir-design/integration/comparison-timing.csv) · [语音与音乐对照](results/iir-design/integration/comparison-metrics.csv)
 
 ## 两分钟个人答辩
 
@@ -63,6 +65,6 @@ flowchart LR
 
 ## 小组验收时复核
 
-- 正式选型由成员 2、3、6、7 在正式 FIR 与 FFT 卷积接入后确认。用同一输入、预设和 MATLAB 电脑复跑同机对照。
+- 已完成正式 FIR 与 FFT 同机对照。复核时注明二阶并联是原盲听基线。
 - 收到报告合稿和视频样片后，核对 48 kHz、两处分界、二阶对应 2／4／2、外部增益只乘一次及全平直通。图表应与报告中标明的提交及数据相符，保留交界处的负增益与核心区最大误差。
 - 由组员使用另一台电脑从干净克隆运行上述接口。集中验收可直接查看 `interface-tones.csv` 的 250 Hz、2500 Hz 行，个人面试以实际问答为准。

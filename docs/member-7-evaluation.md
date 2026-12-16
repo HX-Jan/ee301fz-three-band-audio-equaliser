@@ -1,12 +1,16 @@
 # 成员 7｜自动评测、同机计时与选型
 
+> 历史七候选回归。定版选型覆盖 23 项，扩展评测固定 Q 后为 16 项，不混用各次运行的耗时。 [当前设计与复验](astra-design.md) · [定版计时](results/design/timing.csv)
+
 ## 运行和交接
 
 在仓库根目录打开带 Signal Processing Toolbox 的 MATLAB：
 
 ```matlab
 cfg = setup_project();
-results = run_evaluation();      % 全部表格与图写入 docs/results/evaluation/matlab/
+out = tempname;
+results = run_evaluation(fullfile(out,'matlab'));
+disp(out)
 ```
 
 - **给成员 2 和 5**。评测自动探测 `design_fir_bank` 与 `conv_fft`：两个模块合并后，本次复评已直接采用成员 2 的系数与成员 5 的 FFT 卷积（`candidates.csv` 的 BankSource、`timing.csv` 的 ConvMethod 列可核），评测代码零改动。
@@ -14,8 +18,11 @@ results = run_evaluation();      % 全部表格与图写入 docs/results/evaluat
 - **给全组**。`candidates.csv` 是选型主表（每个候选一行，含验收判定）；`anchor-gains.csv` 给出 5 预设 × 3 验收频点的目标/实测/误差；`core-errors.csv` 给出核心区平均/最大误差与该频段分支群延迟范围；`group-delay.csv` 与 `timing.csv` 分别对应"滤波延迟"和"程序耗时"两列口径；`summary.md` 是每次运行的自动摘要。
 - **独立复核**。`verify_evaluation_scipy.py` 用 SciPy 重算同一套指标（不含计时）：
 
-```sh
-python src/evaluation/verify_evaluation_scipy.py --repo . --out docs/results/evaluation/scipy
+在项目根目录运行 PowerShell，输入前一步显示的临时目录，复核脚本会读取其下的 matlab/anchor-gains.csv。
+
+```powershell
+$out = Read-Host '输入 MATLAB 显示的目录'
+python src/evaluation/verify_evaluation_scipy.py --repo . --out (Join-Path $out 'scipy')
 ```
 
 本次运行环境：MATLAB R2024b Update 9 + Signal Processing Toolbox 24.2，Windows 11。评测内部与成员 3 的 `iir_bank_response` 交叉抽查，IIR 基线分支复响应最大差 **9.8e-14**；SciPy（3.14.6 / numpy 2.5.1 / scipy 1.18.0）独立复核与 MATLAB 的 105 行验收频点实测值最大差 **1.83e-13 dB**，两套实现一致到机器精度（SciPy 复核不重算计时，计时以同机 MATLAB `timeit` 为准）。
