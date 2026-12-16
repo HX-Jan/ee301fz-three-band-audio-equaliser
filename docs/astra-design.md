@@ -1,6 +1,8 @@
 # Astra EQ 设计定版与复现
 
-本机在独立克隆中验证的 DSP 与验收代码为 `bab947755156c8f63e4dbb8899babb63b41a9fa6`。基线为 `7c23380`，直接卷积和接口测试取自 Zhifeng0419 的 [PR #24](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pull/24) 提交 `f22fdfb`。两份源码按原样纳入，历史结果和报告保留原版。组员可直接使用解压后的项目根目录，无须切换 Git 分支。
+**使用版本**　[完整验收包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/latest)与[开发协作](../CONTRIBUTING.md)分开使用。组员开发从最新 `origin/main` 新建分支，复现实验时使用[交接表](astra-team-handoff.md)指定的标签。
+
+**溯源记录**　以下提交仅用于追溯实验。本机在独立克隆中验证的 DSP 与验收代码为 `bab947755156c8f63e4dbb8899babb63b41a9fa6`。基线为 `7c23380`，直接卷积和接口测试取自 Zhifeng0419 的 [PR #24](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pull/24) 提交 `f22fdfb`。两份源码按原样纳入，历史结果和报告保留原版。组员可直接使用解压后的项目根目录，无须切换 Git 分支。
 
 ## 先运行
 

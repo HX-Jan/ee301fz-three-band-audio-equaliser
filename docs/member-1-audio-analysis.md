@@ -1,5 +1,7 @@
 # 音频信号与频谱分析
 
+> 模块实验记录。原录音对照使用二阶并联 IIR。整机技术对照覆盖四种处理配置。 [当前设计与复验](astra-design.md) · [定版计时](results/design/timing.csv)
+
 ## 输入和运行方式
 
 在仓库根目录打开 MATLAB。该实验使用 Signal Processing Toolbox 的 Hann 窗和周期图。

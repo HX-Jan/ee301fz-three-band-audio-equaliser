@@ -1,5 +1,7 @@
 # 成员1公共音频的FIR验证
 
+> 成员 2 的早期 FIR 实验快照。原数字仅代表对应模块和环境。 [当前设计与复验](../astra-design.md) · [定版计时](../results/design/timing.csv)
+
 ## 输入与版本
 
 仓库：HX-Jan/ee301fz-three-band-audio-equaliser。
@@ -41,8 +43,6 @@ The FIR bank was additionally validated using the group's committed speech and m
 
 完整来源说明保留在 `assets/audio/README.md`。语音为Michael Scherer朗读的Gettysburg Address（LibriVox）；音乐为Kevin MacLeod的Funk Game Loop，CC BY 4.0。本次FIR均衡和边界裁剪属于进一步修改，音乐作者、作品名、原链接及许可链接在试听报告中保留。
 
-## 仍需组内完成
+## 版本说明
 
-GUI、成员4/5自编卷积的真实音频接入，以及FIR/IIR同机计时和主观试听记录。本次交付已完成FIR对成员1音频的接入，不把其他成员尚未提交的实现写成已验证。
-
-最新核验已在主分支f51f684上完成100项真实整机接口检查；IIR已有成员3实现，成员2未对其算法代作独立验收。
+上述为成员 2 在 f51f684 阶段的验证。当前版本已完成 GUI、自编卷积、同机计时和独立复核。真人听感与异机实际播放仍需单独记录。

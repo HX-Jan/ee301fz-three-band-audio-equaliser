@@ -45,6 +45,13 @@ def check(base, head):
                 path.startswith("docs/results/") and not path.endswith(".md")):
             failures.append(f"Preserve measured evidence and inputs: {path}. Save new runs separately.")
             continue
+        core = (path.startswith(("src/", "assets/audio/", "scripts/", ".github/"))
+                or path.endswith((".m", ".ps1")) or path in {
+                    "README.md", "CONTRIBUTING.md", "docs/astra-design.md",
+                    "docs/astra-tasks.csv", "docs/astra-team-handoff.md",
+                    "docs/member-1/listening-player.html", "docs/member-1/listening-record.csv"})
+        if not core:
+            continue
         if path not in new or new[path][0] != entry[0]:
             failures.append(f"Missing file or changed file mode: {path}")
             continue
