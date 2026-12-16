@@ -1,5 +1,7 @@
-function eq_system_plot(ax,kind,current,modes,banks,g,r,compare,fs)
+function eq_system_plot(ax,kind,current,modes,banks,g,r,compare,fs,language)
 %EQ_SYSTEM_PLOT Properties before output protection, including causal delay.
+if nargin<10, language='en'; end
+ui=eq_ui_text(language);
 legend(ax,'off'); cla(ax,'reset');
 colors=[.16 .32 .73;0 .50 .40;.83 .26 .10];
 b=banks{current};
@@ -11,7 +13,7 @@ switch kind
             h=apply_equaliser([1;zeros(1023,1)],g,modes{current},b);
         end
         plot(ax,0:numel(h)-1,h,'Color',colors(current,:),'LineWidth',1.5);
-        xlabel(ax,'Sample'); ylabel(ax,'Amplitude');
+        xlabel(ax,ui.sample); ylabel(ax,ui.amplitude);
     case 'roots'
         [z,p]=eq_roots(modes{current},b,g);
         a=linspace(0,2*pi,361);
@@ -21,22 +23,23 @@ switch kind
         plot(ax,real(p),imag(p),'x','Color',colors(3,:),'LineWidth',1.8,'MarkerSize',9);
         hold(ax,'off'); axis(ax,'equal');
         xlim(ax,[-1.25 1.25]); ylim(ax,[-1.25 1.25]);
-        xlabel(ax,'Real'); ylabel(ax,'Imaginary');
-        legend(ax,{'Unit circle','Zeros','Poles'},'Location','eastoutside','Box','off');
+        xlabel(ax,ui.real); ylabel(ax,ui.imag);
+        legend(ax,ui.roots,'Location','eastoutside','Box','off');
     otherwise
         ids=current;
         if compare, ids=1:3; end
-        names={sprintf('FIR %d / %s',banks{1}.order,banks{1}.window),...
-            sprintf('Cascade / Q %.2f',banks{2}.Q),sprintf('Parallel / N %d',banks{3}.prototypeOrder)};
+        windows={'hamming','hann','rectangular','blackman'};
+        names={sprintf('FIR %d / %s',banks{1}.order,ui.windows{strcmp(windows,banks{1}.window)}),...
+            sprintf('%s / Q %.2f',ui.cascade,banks{2}.Q),sprintf('%s / N %d',ui.parallel,banks{3}.prototypeOrder)};
         lines=gobjects(1,numel(ids));
         hold(ax,'on');
         for j=1:numel(ids)
             i=ids(j);
             if i==current, v=r; else, v=eq_response(modes{i},banks{i},g,fs); end
             switch kind
-                case 'magnitude', data=v.db; unit='Gain (dB)';
-                case 'phase', data=v.phase; unit='Phase (rad)';
-                case 'delay', data=v.ms; unit='Group delay (ms)';
+                case 'magnitude', data=v.db; unit=ui.units{1};
+                case 'phase', data=v.phase; unit=ui.units{2};
+                case 'delay', data=v.ms; unit=ui.units{3};
             end
             lines(j)=plot(ax,v.f,data,'LineWidth',1.8+.6*(i==current),'Color',colors(i,:));
         end
@@ -48,7 +51,7 @@ switch kind
         if strcmp(kind,'magnitude')
             limits=ylim(ax); ylim(ax,[min(limits(1)-.6,-1) max(limits(2)+.6,1)]);
         end
-        xlabel(ax,'Frequency (Hz)'); ylabel(ax,unit);
+        xlabel(ax,[ui.frequency ' (Hz)']); ylabel(ax,unit);
         legend(ax,lines,names(ids),'Orientation','horizontal','Location','northoutside','Box','off');
         hold(ax,'off');
 end
