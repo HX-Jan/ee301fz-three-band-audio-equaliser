@@ -1,10 +1,12 @@
 # EE301FZ 三频段音频均衡器
 
-**12 月 16 日设计定版** · [下载含音频与验收结果的完整包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/latest) · [七人分工与截止时间](docs/astra-team-handoff.md) · [23 项任务表](docs/astra-tasks.csv)
+**双语版 R3** · [下载完整包 EE301FZ-Equaliser-R3.zip](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.16-r3/EE301FZ-Equaliser-R3.zip) · [发布说明与校验值](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/tag/astra-eq-2026.12.16-r3) · [七人分工与截止时间](docs/astra-team-handoff.md) · [23 项任务表](docs/astra-tasks.csv)
 
-完整包请解压后在 MATLAB 中进入 `Project` 文件夹，克隆仓库的同学直接进入仓库根目录。运行 `run_equaliser_demo()` 打开均衡器。[设计与复现说明](docs/astra-design.md)包含参数、信号流程和一键复验方法。另见[选型图](docs/results/design/choices.png)与[实测摘要](docs/results/design/verified.json)。
+**首次运行**　将 ZIP 完整解压到新目录，在 MATLAB 中进入 `EE301FZ-Equaliser-R3/Project`。使用 Git 的同学进入仓库根目录。运行 `run_equaliser_demo()`，应看到「三频段音频均衡器」和右上角的 EN 开关。切换后标题为 `THREE-BAND AUDIO EQUALISER`。如看不到开关，请按[版本核对步骤](docs/astra-team-handoff.md)排查旧路径。
 
-**下一步**　17 日 18:00 前各成员交英文小节和图表，18 日完成真人听评、报告合稿和有声样片，19 日完成异机实测。以上为组内节点，验收统一使用 `astra-eq-2026.12.16-r2`。本机自动验收未覆盖真实设备出声和听感。
+[设计与复现说明](docs/astra-design.md)包含参数、信号流程和一键复验方法。另见[选型图](docs/results/design/choices.png)与[实测摘要](docs/results/design/verified.json)。
+
+**下一步**　17 日 18:00 前各成员交英文小节和图表，18 日完成真人听评、报告合稿和有声样片，19 日完成异机实测。以上为组内节点，验收统一使用 `astra-eq-2026.12.16-r3`。本机自动验收未覆盖真实设备出声和听感。
 
 **FIR and IIR Three-Band Audio Equaliser** 是 EE301FZ 小组项目。项目使用 MATLAB 实现低音、中音和高音可独立调节的 FIR 与 IIR 均衡器，用语音和音乐对比两套实现的频率响应、计算开销与延迟，并提供交互演示。
 
@@ -34,9 +36,11 @@ signals = reference_signals(cfg);
 - [公共配置](src/evaluation/project_config.m)提供采样率、分界频率、预设、候选参数和验收阈值。模块从 `cfg` 读取这些约定。
 - [工程约定](docs/project-conventions.md)给出符号、频谱标度、滤波结构、函数接口、卷积长度和评测口径。
 
-## Astra EQ 演示与复核
+## 双语演示与复核
 
-在仓库根目录运行 `run_equaliser_demo`。选音乐、P1，勾选“叠加三种架构”，观察 4 阶并联在 250 Hz 附近的凹陷。切换到 IIR-Cascade 可听同一增益下的串联输出。FIR 支持四种窗和四种卷积实现。[演示脚本和截图](docs/equaliser-demo.md) · [整机指标与答辩推导](docs/extended-evaluation.md) · [五篇英文文献评述](docs/literature-review-5-articles.md)
+英文报告和录屏使用 [EN 界面](docs/results/equaliser-demo-ui/en-topologies.png)。切换语言会保留当前音源、参数和处理样本。导入支持 WAV、MP3、M4A 和 FLAC，导出为 48 kHz、24 位单声道 WAV。正式评测统一使用仓库内的无损 WAV。
+
+在仓库根目录运行 `run_equaliser_demo`。选音乐、P1，勾选“叠加三种架构”，观察 4 阶并联在 250 Hz 附近的凹陷。切换到串联 IIR（Cascaded IIR） 可听同一增益下的串联输出。FIR 支持四种窗和四种卷积实现。[演示脚本和截图](docs/equaliser-demo.md) · [整机指标与答辩推导](docs/extended-evaluation.md) · [五篇英文文献评述](docs/literature-review-5-articles.md)
 
 在项目根目录用 PowerShell 运行完整复验，按实际安装位置指定 MATLAB 与 Python。输出写入新的临时目录。成功时显示 `ASTRA MATLAB PASS`、`ASTRA SCIPY PASS` 和 `timeit rows 32`。可用 `-Quick` 跳过扩展计时。
 

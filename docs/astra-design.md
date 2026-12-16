@@ -1,12 +1,12 @@
-# Astra EQ 设计定版与复现
+# 三频段音频均衡器设计与复现
 
-**使用版本**　[完整验收包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/latest)与[开发协作](../CONTRIBUTING.md)分开使用。组员开发从最新 `origin/main` 新建分支，复现实验时使用[交接表](astra-team-handoff.md)指定的标签。
+**使用版本**　[双语版 R3 完整验收包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.16-r3/EE301FZ-Equaliser-R3.zip)与[开发协作](../CONTRIBUTING.md)分开使用。组员开发从最新 `origin/main` 新建分支，复现实验时使用[交接表](astra-team-handoff.md)指定的标签。
 
 **溯源记录**　以下提交仅用于追溯实验。本机在独立克隆中验证的 DSP 与验收代码为 `bab947755156c8f63e4dbb8899babb63b41a9fa6`。基线为 `7c23380`，直接卷积和接口测试取自 Zhifeng0419 的 [PR #24](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pull/24) 提交 `f22fdfb`。两份源码按原样纳入，历史结果和报告保留原版。组员可直接使用解压后的项目根目录，无须切换 Git 分支。
 
 ## 先运行
 
-在 MATLAB 中将当前目录设到含 `setup_project.m` 的文件夹，运行 `run_equaliser_demo()`。启动后默认显示语音、P4、512 阶 Hamming FIR、合成 FFT 和峰值保护。操作和截图见[交互演示](equaliser-demo.md)。
+在 MATLAB 中将当前目录设到含 `setup_project.m` 的文件夹，运行 `run_equaliser_demo()`。默认中文，点右上角 EN 切到全英文，切换前后样本和设置保持不变。启动后默认显示语音、P4、512 阶 Hamming FIR、合成 FFT 和峰值保护。操作和截图见[交互演示](equaliser-demo.md)。
 
 完整复验需要 MATLAB 和 Signal Processing Toolbox、Python、NumPy 和 SciPy。本机使用 MATLAB R2024b Update 3、Python 3.13 和 SciPy 1.17。PowerShell 在项目根目录执行下列命令，按本机安装位置调整两条路径。如果两个程序已加入 PATH，可省略路径参数。
 
@@ -52,7 +52,7 @@ if ($LASTEXITCODE) { throw '选型图生成失败' }
 
 ```mermaid
 flowchart TD
-  A[参考 WAV / 压力单音 / 导入 WAV] --> B[下混单声道并重采样到 48 kHz]
+  A[参考 WAV / 压力单音 / 导入 WAV、MP3、M4A、FLAC] --> B[下混单声道并重采样到 48 kHz]
   B --> C{架构与三段增益}
   C --> F[FIR 互补低中高三路]
   F --> J[三路直接法或 FFT / 合成 FFT 或 OLA]
@@ -85,7 +85,7 @@ flowchart TD
 | 3 IIR | [200 组稳定性与互逆检查](results/design/stability.csv)覆盖 8 个 Q 和每节 −12 至 +12 dB 的 25 档同增益设置，最大极点模约 0.98957。为什么四阶并联会凹陷？截止处低通复响应为负实数，干湿相消。[推导](extended-evaluation.md)还说明了正负增益如何交换分子分母。 |
 | 4 直接卷积 | `conv_direct` 要求两个非空实列向量，行向量先写 `x(:)`。短例 [1,2,3] 与 [1,−1] 逐项相加得到 [1,1,1,−3]。为何整机只有 N 点？滤波器先产生 N+M−1 点，整机因果接口取前 N 点。内置 conv 仅作独立对照。 |
 | 5 FFT 与 OLA | [36 组同输入比对](results/design/convolution.csv)以两段音频的第 2 至 3 秒分别从零状态开始，覆盖三阶数和六设置。短例只用 3 点 FFT 会把末项折回首项得到 [−2,1,1]。2048 点采集时间为 42.67 ms，滤波群延迟与 [timeit 耗时](results/design/timing.csv)另计。 |
-| 6 整机 | 用压力单音提升低频 12 dB，分别看保护后的平顶和 300、500、700 Hz 谐波。为什么峰值可大于 1 但波形不越界？仪表保留保护前读数，波形和导出使用保护后的样点。自动验证覆盖 44.1 kHz 立体声导入、下混、重采样和 WAV 回读。 |
+| 6 整机 | 用压力单音提升低频 12 dB，分别看保护后的平顶和 300、500、700 Hz 谐波。为什么峰值可大于 1 但波形不越界？仪表保留保护前读数，波形和导出使用保护后的样点。自动验证覆盖双语切换、四种格式的 44.1 kHz 立体声导入、下混、重采样和 48 kHz / 24 位 WAV 回读。 |
 | 7 复核 | [验证摘要](results/design/verified.json)记录 MATLAB 与 SciPy 实测差值。[48 行功率与峰值](results/design/audio.csv)使用整段十秒对齐音频，Welch 采用 4096 点周期 Hann 窗、50% 重叠。为什么组内技术片段的倍率可能不同？[60 条片段记录](results/design/clips.csv)只用第 2 至 3 秒，同组五条共用一个倍率。 |
 
 卷积表中 `Full` 为完整输出相对二范数误差，`N` 后缀为因果等长误差，`TailMaxAbs` 为尾部最大绝对误差。直接法、三路 FFT、合成 FFT 和 OLA 均以同一组合冲激响应的自编直接法为参考，门限 1e−12。流式调用示例见 [irregularFrames](../src/evaluation/check_convolution_paths.m)。
