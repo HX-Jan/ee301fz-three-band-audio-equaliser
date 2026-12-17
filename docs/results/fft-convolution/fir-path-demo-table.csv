@@ -1,0 +1,5 @@
+Path,UiOrder,UiLabel,Transform,EquivalentMacsPerSample,SpeechReportMs,SpeechR3Ms,MusicReportMs,MusicR3Ms,MaxRelativeError,LatencyNote
+time,1,Direct time domain (conv_direct),none,1542,1815.95,1681.29,1746.83,1741.72,1.3e-15,256-sample FIR group delay only (5.33 ms)
+fft,2,Three-branch FFT (conv_fft per branch),3 x 524288,389.66,36.11,37.31,35.52,35.36,1.2e-15,256-sample FIR group delay only (5.33 ms)
+fft-combined,3,Combined FFT (one conv_fft),1 x 524288,128.89,13.47,13.76,13.56,13.33,1.2e-15,256-sample FIR group delay only (5.33 ms)
+ola,4,Overlap-add (2048-sample frames),4096 per frame,104.49,15.34,14.25,14.54,15.02,1.2e-15,2048-sample frame collection 42.67 ms + 5.33 ms FIR delay if a complete frame is buffered
