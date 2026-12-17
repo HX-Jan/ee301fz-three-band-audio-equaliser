@@ -9,9 +9,9 @@
 在 PowerShell 运行：
 
 ```powershell
-git clone --branch astra-eq-2026.12.17-r5 https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git ee301fz-acceptance-r4
+git clone --branch astra-eq-2026.12.17-r5 https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git ee301fz-acceptance-r5
 if ($LASTEXITCODE) { throw 'R5 克隆失败，请检查网络和目录' }
-Set-Location -LiteralPath ee301fz-acceptance-r4
+Set-Location -LiteralPath ee301fz-acceptance-r5
 git rev-parse HEAD
 Get-Location
 ```
