@@ -1,0 +1,16 @@
+{
+  "commit": "420137f825e1aff6bb063e6148659269a5cdfb86",
+  "platform": "PCWIN64",
+  "matlab": "24.2.0.2806996 (R2024b) Update 3",
+  "signal": "24.2",
+  "manifestFiles": 405,
+  "speakerTested": false,
+  "outputDevices": 3,
+  "cases": 12,
+  "formats": [
+    "WAV",
+    "FLAC",
+    "MP3",
+    "M4A"
+  ]
+}

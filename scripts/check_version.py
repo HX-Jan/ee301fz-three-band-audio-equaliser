@@ -65,7 +65,10 @@ def check(base, head):
 
     # A partial copy of old code may not have a historic blob ID.
     required = {
-        "run_equaliser_demo.m": ["eq_aligned(", "eq_protect(", "iir-cascade", "fft-combined"],
+        "run_equaliser_demo.m": ["eq_aligned(", "eq_protect(", "iir-cascade", "fft-combined",
+                                 "'language'", "loadAudio", "eq_ui_text("],
+        "check_release.m": ["check_conv_ola(", "check_equaliser_demo(", "SHA256SUMS.txt"],
+        "src/fft-convolution/check_conv_ola.m": ["streamTail", "state.tail", "ola_frame("],
         "src/equaliser/apply_equaliser.m": ["iir-cascade", "conv_ola", "conv_direct", "conv_fft"],
         "run_design_acceptance.m": ["check_design_choices(", "check_convolution_paths(",
                                     "check_design_audio(", "check_equaliser_demo(", "benchmark_extended("],

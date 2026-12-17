@@ -1,0 +1,38 @@
+{
+  "run": {
+    "matlab": "24.2.0.2806996 (R2024b) Update 3",
+    "platform": "PCWIN64",
+    "systems": 96,
+    "candidates": 23,
+    "convolution": 36,
+    "audio": 48,
+    "timingIncluded": false,
+    "guiCallbacks": true,
+    "audioHardwareTested": false
+  },
+  "legacy": {
+    "matched_rows": 105,
+    "max_measured_db_diff": 1.829647544582258e-13
+  },
+  "extended": {
+    "scipy": "1.17.0",
+    "cases": 96,
+    "points": 3997,
+    "max_absolute_errors": {
+      "taps": 1.1102230246251565e-16,
+      "OLA": 2.220446049250313e-16,
+      "complex": 6.602241688348288e-13,
+      "delay_ms": 2.2222224060897133e-11,
+      "band_dB": 1.112887559884257e-12
+    },
+    "tolerance": 1e-10
+  },
+  "audio": {
+    "outputs": 48,
+    "clips": 60,
+    "max_band_db": 1.112887559884257e-12,
+    "max_peak": 7.482903185973555e-14,
+    "max_pcm": 3.0517336007244034e-05
+  },
+  "timing_rows": 0
+}

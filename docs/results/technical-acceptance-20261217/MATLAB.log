@@ -1,0 +1,30 @@
+MATLAB 24.2.0.2806996 (R2024b) Update 3, Signal 24.2
+ALL CHECKS PASSED (5/5, tolerance 1e-10)
+  rel. error vs built-in conv 8.882e-16
+cross-check vs member 4 conv_direct: rel. error 3.886e-16
+ALL CHECKS PASSED (5/5, tolerance 1e-10)
+irregular frames [1 17 2048 127 511 43] x 5000, M=257: 6.128e-16  yes
+ALL OLA CHECKS PASSED (10 + stream)
+PR24 MAT data exact, full FFT relative error 6.10622663544e-16
+conv_direct analyzer messages 0
+check_time_convolution analyzer messages 0
+run_conv_timing analyzer messages 0
+check_conv_ola analyzer messages 0
+MATLAB 24.2.0.2806996 (R2024b) Update 3 | rng(301) benchmark input | timeit, warmed up
+largest relative error 1.943e-15 (limit 1e-10)
+PR24 GRID PASS
+ALL CHECKS PASSED (5/5, tolerance 1e-10)
+cross-check vs member 4 conv_direct: rel. error 3.886e-16
+ALL CHECKS PASSED (5/5, tolerance 1e-10)
+MATLAB 24.2.0.2806996 (R2024b) Update 3
+FIR integration: 100/100 passed; max error 1.33e-15.
+Extended evaluation passed: 96 responses, 288 band records.
+Design checks passed for 23 candidates and 200 Q/gain settings.
+Direct reference matched for 36 convolution cases.
+Audio checks passed for 48 systems/presets/sources and 60 PCM clips.
+GUI PASS: all paths, clipping, harmonics, views, bilingual controls and audio round trips.
+ASTRA MATLAB PASS (32-case timeit included: 0)
+Explicit branch sum, max abs 0
+Stream length 5256 relative 6.12794600824e-16 abs tail 2.13162820728e-14
+R3 EXTRA PASS
+Playback API returned on 12/12 files. No acoustic measurement.

@@ -16,7 +16,7 @@
 if (git status --porcelain) { throw '请先保存本地修改' }
 git fetch origin main
 if ($LASTEXITCODE) { throw '无法获取 main' }
-git switch --no-track -c member-1/audio-review-r3 origin/main
+git switch --no-track -c member-1/audio-review-r4 origin/main
 if ($LASTEXITCODE) { throw '请检查分支名称和工作区' }
 git rev-parse HEAD
 ```
