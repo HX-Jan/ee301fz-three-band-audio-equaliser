@@ -1,0 +1,4 @@
+Case,Source,LowDb,MidDb,HighDb,Responses,A,B,Original,NoPreference,DistortionReports,UnexpectedLevelJumpReports
+P1,music,6,0,0,3,3,0,0,0,0,0
+P2,speech,0,-6,0,3,0,0,2,1,0,0
+P3,music,0,0,6,3,1,1,1,0,0,0
