@@ -1,5 +1,5 @@
 function out=check_release()
-%CHECK_RELEASE Verify a complete R4 download without playing sound or writing into it.
+%CHECK_RELEASE Verify a complete R5 download without playing sound or writing into it.
 project=fileparts(mfilename('fullpath'));
 base=fileparts(project);
 previous=pwd;
@@ -7,7 +7,7 @@ oldPath=path;
 cleanup=onCleanup(@()restore(previous,oldPath));
 cd(project);
 manifest=fullfile(base,'SHA256SUMS.txt');
-assert(isfile(manifest),'Extract the complete EE301FZ-Equaliser-R4.zip including Evidence.');
+assert(isfile(manifest),'Extract the complete EE301FZ-Equaliser-R5.zip including Evidence.');
 lines=readlines(manifest,'EmptyLineRule','skip');
 assert(numel(lines)>1 && numel(unique(extractAfter(lines,66)))==numel(lines),'Invalid checksum list');
 for i=1:numel(lines)
@@ -15,11 +15,11 @@ for i=1:numel(lines)
     assert(~isempty(regexp(line,'^[a-f0-9]{64}  (START-HERE.txt|release.json|Project/.+|Evidence/.+)$','once')) ...
         && ~contains(line,'..'), 'Invalid release path');
     file=fullfile(base,line(67:end));
-    assert(strcmp(digest(file),line(1:64)),'R4 mismatch: %s',file);
+    assert(strcmp(digest(file),line(1:64)),'R5 mismatch: %s',file);
 end
 release=jsondecode(fileread(fullfile(base,'release.json')));
 rev=release.commit;
-assert(strcmp(release.tag,'astra-eq-2026.12.17-r4') && release.files==numel(lines) && ...
+assert(strcmp(release.tag,'astra-eq-2026.12.17-r5') && release.files==numel(lines) && ...
     ~isempty(regexp(rev,'^[0-9a-f]{40}$','once')) && ...
     contains(fileread(fullfile(base,'START-HERE.txt')),rev),'Wrong release');
 assert(strcmpi(which('setup_project'),fullfile(project,'setup_project.m')));
@@ -29,7 +29,7 @@ for name={'run_equaliser_demo','check_equaliser_demo','eq_ui_text','apply_equali
 end
 out=tempname;
 mkdir(out);
-fprintf('R4 verified, %d files. Output: %s\n',numel(lines),out);
+fprintf('R5 verified, %d files. Output: %s\n',numel(lines),out);
 sig=ver('signal');
 status=struct('commit',rev,'platform',computer,'matlab',version,'signal',sig.Version,...
     'manifestFiles',numel(lines),'speakerTested',false,'outputDevices',NaN);
@@ -110,7 +110,7 @@ writetable(cell2table(rows,'VariableNames',{'Source','Path','ReferenceMaxAbs','W
 status.cases=size(rows,1);
 status.formats={'WAV','FLAC','MP3','M4A'};
 writelines(jsonencode(status,PrettyPrint=true),fullfile(out,'machine.json'));
-fprintf('R4 TECHNICAL PASS 12/12. Physical playback needs a separate check.\n');
+fprintf('R5 TECHNICAL PASS 12/12. Physical playback needs a separate check.\n');
     function handle=control(tag)
         handle=findall(fig,'Tag',tag);
         assert(isscalar(handle));

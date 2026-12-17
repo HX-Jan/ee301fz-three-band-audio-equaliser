@@ -1,6 +1,6 @@
 # 组员 1 异机复现和小组试听验收
 
-> 使用[双语版 R4 完整包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.17-r4/EE301FZ-Equaliser-R4.zip)中的 `Evidence/baseline` 做原方案试听，保留配套音频和空白记录表。完整异机验收另按[交接表](../astra-team-handoff.md)执行，保留真实记录。 [当前设计与复验](../astra-design.md) · [定版计时](../results/design/timing.csv)
+> 使用[双语版 R5 完整包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.17-r5/EE301FZ-Equaliser-R5.zip)中的 `Evidence/baseline` 做原方案试听，保留配套音频和空白记录表。完整异机验收另按[交接表](../astra-team-handoff.md)执行，保留真实记录。 [当前设计与复验](../astra-design.md) · [定版计时](../results/design/timing.csv)
 
 ## 异机复现
 
@@ -9,14 +9,14 @@
 在 PowerShell 运行：
 
 ```powershell
-git clone --branch astra-eq-2026.12.17-r4 https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git ee301fz-acceptance-r4
-if ($LASTEXITCODE) { throw 'R4 克隆失败，请检查网络和目录' }
-Set-Location -LiteralPath ee301fz-acceptance-r4
+git clone --branch astra-eq-2026.12.17-r5 https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser.git ee301fz-acceptance-r5
+if ($LASTEXITCODE) { throw 'R5 克隆失败，请检查网络和目录' }
+Set-Location -LiteralPath ee301fz-acceptance-r5
 git rev-parse HEAD
 Get-Location
 ```
 
-将提交号与完整包 `START-HERE.txt` 中的 R4 提交号核对。打开 MATLAB，将当前文件夹设为 `Get-Location` 打印的目录，在 **MATLAB 命令窗口**运行：
+将提交号与完整包 `START-HERE.txt` 中的 R5 提交号核对。打开 MATLAB，将当前文件夹设为 `Get-Location` 打印的目录，在 **MATLAB 命令窗口**运行：
 
 ```matlab
 ver('signal')
