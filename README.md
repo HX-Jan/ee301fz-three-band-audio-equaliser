@@ -1,16 +1,18 @@
 # EE301FZ 三频段音频均衡器
 
-**双语版 R4** · [下载完整包 EE301FZ-Equaliser-R4.zip](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.17-r4/EE301FZ-Equaliser-R4.zip) · [发布说明与校验值](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/tag/astra-eq-2026.12.17-r4) · [七人分工与截止时间](docs/astra-team-handoff.md) · [23 项任务表](docs/astra-tasks.csv)
+**双语版 R5** · [下载完整包 EE301FZ-Equaliser-R5.zip](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.17-r5/EE301FZ-Equaliser-R5.zip) · [发布说明与校验值](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/tag/astra-eq-2026.12.17-r5) · [七人分工与截止时间](docs/astra-team-handoff.md) · [23 项任务表](docs/astra-tasks.csv)
 
-**首次运行**　将 ZIP 完整解压到新目录，在 MATLAB 中进入 `EE301FZ-Equaliser-R4/Project`。使用 Git 的同学进入仓库根目录。运行 `run_equaliser_demo()`，应看到「三频段音频均衡器」和右上角的 EN 开关。切换后标题为 `THREE-BAND AUDIO EQUALISER`。如看不到开关，请按[版本核对步骤](docs/astra-team-handoff.md)排查旧路径。
+**首次运行**　将 ZIP 完整解压到新目录，在 MATLAB 中进入 `EE301FZ-Equaliser-R5/Project`。使用 Git 的同学进入仓库根目录。运行 `run_equaliser_demo()`，应看到「三频段音频均衡器」和右上角的 EN 开关。切换后标题为 `THREE-BAND AUDIO EQUALISER`。如看不到开关，请按[版本核对步骤](docs/astra-team-handoff.md)排查旧路径。
 
 [设计与复现说明](docs/astra-design.md)包含参数、信号流程和一键复验方法。另见[选型图](docs/results/design/choices.png)与[实测摘要](docs/results/design/verified.json)。
 
-**R4 技术验收**　[核验记录与复跑方法](docs\results\technical-acceptance-20261217/README.md) · [修正后的 FIR 路径与三批计时](docs\results\technical-acceptance-20261217/FIR路径与计时.csv) · [PR #24、#30 技术复核](docs\results\technical-acceptance-20261217/技术复核.md)
+**技术验收**　[核验记录与复跑方法](docs/results/technical-acceptance-20261217/README.md) · [修正后的 FIR 路径与三批计时](docs/results/technical-acceptance-20261217/FIR路径与计时.csv) · [PR #24、#30 技术复核](docs/results/technical-acceptance-20261217/技术复核.md)
 
-本版继承双语界面和原 DSP。完整包已加入验收工具，在解压后的 Project 运行 `out = check_release();`。成功标志为 `R4 TECHNICAL PASS 12/12`。仓库克隆用于开发，完整包还包含单独的 Evidence 和校验清单。
+本版继承双语界面和原 DSP。完整包已加入验收工具，在解压后的 Project 运行 `out = check_release();`。成功标志为 `R5 TECHNICAL PASS 12/12`。仓库克隆用于开发，完整包还包含单独的 Evidence 和校验清单。
 
-**下一步**　17 日 18:00 前各成员交英文小节和图表，18 日完成真人听评、报告合稿和有声样片，19 日完成异机实测。以上为组内节点，验收统一使用 `astra-eq-2026.12.17-r4`。本机播放接口通过，第二台电脑出声、听评和七人确认仍需现场记录。
+**盲听进度**　成员 2 已通过 [PR #33](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/pull/33) 提交[中英文摘要](docs/results/blind-listening-r4/README.md)和[分场景统计](docs/results/blind-listening-r4/preference-counts.csv)。R5 收录 R4 试听结果，三位听众各评三个场景。已有记录无需重填，个人原表留在组内。
+
+**下一步**　18 日 20:00 前成员 1、6 复核九行原表与播放顺序，确认映射后交成员 7。18 日 22:00 前交报告合稿和有声样片，19 日完成异机实测。统一使用 `astra-eq-2026.12.17-r5`，第二台电脑出声与七人确认仍待记录。
 
 **FIR and IIR Three-Band Audio Equaliser** 是 EE301FZ 小组项目。项目使用 MATLAB 实现低音、中音和高音可独立调节的 FIR 与 IIR 均衡器，用语音和音乐对比两套实现的频率响应、计算开销与延迟，并提供交互演示。
 

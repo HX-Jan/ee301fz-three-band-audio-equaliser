@@ -1,6 +1,6 @@
 # R4 双语版 · 技术验收与计时修正
 
-**当前下载**　[R4 完整包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.17-r4/EE301FZ-Equaliser-R4.zip) · [分工与异机验收](../../astra-team-handoff.md) · [修正数据](FIR路径与计时.csv)
+**当前下载**　[R5 完整包](https://github.com/HX-Jan/ee301fz-three-band-audio-equaliser/releases/download/astra-eq-2026.12.17-r5/EE301FZ-Equaliser-R5.zip) · [分工与异机验收](../../astra-team-handoff.md) · [修正数据](FIR路径与计时.csv)
 
 以下为发布前在 R3 上获得的原始记录。R4 沿用相同 DSP、双语界面及测量数据，更新验收工具与交接说明。版本记录中的提交号、文件数及计时归属于原测批次。
 
@@ -23,8 +23,8 @@
 - 每种音源均使用 480000 个采样点、48 kHz、P4 增益。FIR 使用 512 阶 Hamming，串联 Q 为 0.35，并联原型为 4 阶。FIR 用合成冲激响应与 MATLAB 内置 conv 独立复核，IIR 用逐节 filter 对照。保护后整机最大绝对差 2.407×10⁻¹³，24 位单声道 WAV 回读最大绝对差 1.190×10⁻⁷。
 - MP3、M4A、FLAC 和 WAV 均在本机实测。切换中文、英文和中文后，12 组原音与处理样本逐点不变。
 - 本机枚举到 3 个输出设备，使用默认设备，12 个导出文件各取 0.5 秒，按峰值 0.015 缩放并淡入淡出。播放 API 正常结束。未采集声场、未确认扬声器实际音量。机器记录中的 speakerTested=false 表示未确认物理出声。
-- 本次没有代签其他成员的版本确认，没有把同机解压写成另一台电脑验收。保留组内集中确认和第二台电脑的实际出声结论给真实参与者。未开展报告、视频、盲听、个人考核或课程平台事项。
+- 本次没有代签其他成员的版本确认，没有把同机解压写成另一台电脑验收。保留组内集中确认和第二台电脑的实际出声结论给真实参与者。本批机器验收不含真人听评。后续[盲听汇总](../blind-listening-r4/README.md)见任务 13。
 
-## 在 R4 中复跑
+## 在 R5 中复跑
 
 在完整包的 Project 目录运行 [check_release](../../../check_release.m)，返回临时输出目录。通过后可低音量运行 [check_playback](../../../check_playback.m)，会播放 12 个短片段。详见[异机验收步骤](../../astra-team-handoff.md#第二台电脑验收)。本目录的 ola.csv 为组员 5 原始 10 例，附加流式结果在 MATLAB.log。R4 的 [check_conv_ola](../../../src/fft-convolution/check_conv_ola.m) 另存第 11 行并断言逐帧长度、尾长及尾部误差。
