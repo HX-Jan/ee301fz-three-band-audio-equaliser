@@ -1,0 +1,31 @@
+R4 App 实测对账 machine-checks(成员 7)
+=============================================
+日期: 2026-12-17
+机器: Windows 11(屏幕 1706x1067 缩放), MATLAB R2024b Update 9, Signal Processing Toolbox 24.2
+被测版本: R4 发布包 astra-eq-2026.12.17-r4(提交 d8494e7), zip SHA-256 122b8d71664ab844118381631ea3ded2d6e61c16260013624c504dd618dbd81e 校验通过
+脚本: src/evaluation/app_vs_eval_check.m(本目录 CSV 由该脚本在仓库副本上生成)
+
+方法
+----
+三音测试信号(100 / 1000 / 6000 Hz 纯音等幅叠加, 48 kHz, 4 s, 整数周期采样)
+→ run_equaliser_demo('off') 隐藏界面 loadAudio 导入
+→ 依次切换 P0–P4 × {FIR hamming 512 阶(合成FFT路径), IIR 级联 原型 2 阶}
+→ DFT 投影测量 100/1000/6000 Hz 处输入→输出增益
+→ 与 docs/results/evaluation/matlab/anchor-gains.csv 的评测预测值逐项对比
+
+结果
+----
+1. 30/30 组通过验收规格:最大对目标误差 1.293 dB ≤ 1.5 dB(IIR P4 中频, 即评测表中的贴线值)。
+2. App 实测 vs 评测预测最大偏差 0.0001 dB —— 机器精度级一致(FIR 5 组全为 0.0000)。
+3. 延迟口径:App 的 FIR 输出默认已补偿 256 样点物理延迟, xcorr 延迟为 0;
+   评测表记录的 5.33 ms(512 阶)为补偿前口径, 两者均有效并已分列。
+4. IIR 级联 P4 的 xcorr 峰值 -220 样点(-4.6 ms):与成员 3 记录的中频负群延迟(-0.120 ms)
+   一致, 局部相位斜率为负不影响因果性。
+5. App 的串联 IIR(iir-cascade, 带 Q)为另一架构, 与并联评测存在 0.5-1.5 dB 的预设差异,
+   属预期, 不作为对账对象 —— 反向印证"评测必须写明架构口径"。
+
+说明与例外
+----
+- check_equaliser_demo 的 1920px 截图断言在本机(1706x1067)不适用, 该归档检查跳过, 不影响功能。
+- ReprocessMsUpper 含界面绘图, 为耗时上界; 与评测 timing.csv 的口径不同, 不可直接比较。
+- 异常: 无

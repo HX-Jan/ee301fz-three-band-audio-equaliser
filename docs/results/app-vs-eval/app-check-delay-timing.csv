@@ -1,0 +1,11 @@
+Config,Preset,DelaySamples,DelayMs,ReprocessMsUpper
+FIR hamming 512 阶,P0,0,0,300.2943332
+FIR hamming 512 阶,P1,0,0,273.7531332
+FIR hamming 512 阶,P2,0,0,263.7952332
+FIR hamming 512 阶,P3,0,0,296.0485332
+FIR hamming 512 阶,P4,0,0,281.9568332
+IIR 并联 原型 2 阶,P0,0,0,246.2108332
+IIR 并联 原型 2 阶,P1,0,0,285.3221332
+IIR 并联 原型 2 阶,P2,0,0,274.2698332
+IIR 并联 原型 2 阶,P3,0,0,233.8094332
+IIR 并联 原型 2 阶,P4,-220,-4.58333333333333,260.9008332
