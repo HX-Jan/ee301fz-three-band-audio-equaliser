@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-17",
+  "tag": "astra-eq-2026.12.16-r3",
+  "commit": "420137f825e1aff6bb063e6148659269a5cdfb86",
+  "git_tree": "98c5a76f456f84a72b1490ea95dce54895327b19",
+  "zip_sha256": "3a05cf4756cfd9f03ea93e0b683aeb5aaea26f92c9f77954f873b0c5fb0d3c23",
+  "r3_manifest_sha256": "90d74d53110e1059300245a9931c122114c90b5057cb99df2a26f0e01c110c01",
+  "verified_manifest_files": 405,
+  "verified_git_files": 275,
+  "verified_tables": 8,
+  "verified_rows": 761,
+  "matched_technical_wav": 60,
+  "matched_ui_images": 6,
+  "pr24": "f22fdfbfad03b63ba82f03af3e4016bf66e51d73",
+  "pr30": "d5e86e65c3abc851757e616d2c642831809d8e27",
+  "second_machine_verified": false,
+  "acoustic_verification": false
+}

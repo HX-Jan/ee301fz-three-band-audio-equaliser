@@ -1,0 +1,11 @@
+zh-default 1920 x 1080 (native height 1053)
+en-clip-wave 1920 x 1080 (native height 1053)
+en-clip-harmonics 1920 x 1080 (native height 1053)
+en-topologies 1920 x 1080 (native height 1053)
+en-flatness 1920 x 1080 (native height 1053)
+en-speech-stft 1920 x 1080 (native height 1053)
+FLAC PASS: 44100 Hz stereo to 24000 mono samples, WAV 24-bit error 1.19e-07
+MP3 PASS: 44100 Hz stereo to 25757 mono samples, WAV 24-bit error 1.19e-07
+M4A PASS: 44100 Hz stereo to 24520 mono samples, WAV 24-bit error 1.19e-07
+GUI PASS: all paths, clipping, harmonics, views, bilingual controls and audio round trips.
+
