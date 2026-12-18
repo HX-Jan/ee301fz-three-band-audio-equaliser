@@ -120,6 +120,23 @@ cfg = setup_project();
 run_convolution_handoff();
 ```
 
+## R5 修正：四条 FIR 路径与三批计时（任务 08 复核）
+
+按 [FIR路径与计时.csv](results/technical-acceptance-20261217/FIR路径与计时.csv) 校正。R3/R5 英文菜单的实际顺序是 **Combined FFT → Overlap-Add → Three-Branch FFT → Direct Convolution**；此前 PR #30 的对照表把顺序写反了。此前还把 `docs/results/evaluation/extended/timing.csv`（扩展实验）误标成 R3 复测，正确的 R3 复测是发布包内的 `Evidence/extended/timing.csv`，三批必须分开引用。
+
+| 菜单 | 路径 | MAC 等效/样点 | 36 组因果等长输出最大相对误差 | 语音（原测 · 扩展 · R3 包）/ ms | 音乐（原测 · 扩展 · R3 包）/ ms |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Combined FFT (`fft-combined`) | 128.89 | 1.203e−15 | 13.47 · 13.76 · 15.63 | 13.56 · 13.33 · 15.43 |
+| 2 | Overlap-Add (`ola`) | 104.49 | 1.162e−15 | 15.34 · 14.25 · 16.59 | 14.54 · 15.02 · 17.50 |
+| 3 | Three-Branch FFT (`fft`) | 389.66 | 1.109e−15 | 36.11 · 37.31 · 40.09 | 35.52 · 35.36 · 38.92 |
+| 4 | Direct Convolution (`time`) | 1542 | 1.257e−15 | 1815.95 · 1681.29 · 1850.96 | 1746.83 · 1741.72 · 1662.53 |
+
+- 三批计时分别来自 `docs/results/design/timing.csv`（原测）、`docs/results/evaluation/extended/timing.csv`（扩展实验）和 R3 包内 `Evidence/extended/timing.csv`（R3 复测）。512 阶 P4、10 s、48 kHz、同一台机器；不得拼成同一批。
+- 四条路径的 N 点相对误差上界不统一：最大是直接卷积 1.257e−15，不能写成共同上界 1.2e−15。完整卷积最大误差 1.21e−15（FFT）、1.16e−15（OLA），尾部最大绝对误差 1.44e−15；全部低于 1e−12。
+- OLA 复核：`check_conv_ola` 10 个边界用例加 1 个不规则帧流全部通过；固定长度用例最大相对误差 8.375e−16，不规则流 6.128e−16、输出 5256 点、尾部最大绝对差 2.132e−14。R4 版本另断言逐帧长度与尾部。
+- 2048 点帧在 48 kHz 的采集时间 42.67 ms，512 阶线性相位 FIR 群延迟 256 点 = 5.33 ms，二者与 `timeit` 运行计时分开记录。
+- 英文小节见 [docs/member-5/report-section-en.md](member-5/report-section-en.md)，演示表与讲稿见 [fir-demo-table.md](member-5/fir-demo-table.md)、[fir-demo-script.md](member-5/fir-demo-script.md)，Stockham 核对见 [stockham-check.md](member-5/stockham-check.md)。
+
 ## 已知问题与交接
 
 1. **`conv_direct` 已合入并自动接入**：`check_fft_convolution` 现在会额外做一次逐点对照（4.2e-16），计时表同时给出两个直接法基线。引用计时数据时必须写明是哪一个——对 `conv_direct` 是 43 倍加速，对 MATLAB `conv` 则慢 3.6 倍，两者都不假，但不能混用。
