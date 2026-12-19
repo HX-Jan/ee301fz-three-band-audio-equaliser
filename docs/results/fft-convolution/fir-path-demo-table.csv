@@ -1,0 +1,5 @@
+InterfaceOrder,EnglishMenu,Path,EquivalentMacsPerSample,CausalNMaxRelativeError,SpeechReportMs,SpeechExtendedMs,SpeechR3PackageMs,MusicReportMs,MusicExtendedMs,MusicR3PackageMs,LatencyNote
+1,Combined FFT,fft-combined,128.89,1.20311235538005e-15,13.46992125,13.7599445,15.62774095,13.56012125,13.3269445,15.42664095,256-sample FIR group delay only (5.33 ms)
+2,Overlap-Add,ola,104.49,1.16233366613233e-15,15.34362125,14.2516445,16.59074095,14.54202125,15.0184445,17.50354095,2048-sample frame collection 42.67 ms + 5.33 ms FIR delay if a complete frame is buffered
+3,Three-Branch FFT,fft,389.66,1.10881145419875e-15,36.11412125,37.3094445,40.09404095,35.51992125,35.3586445,38.91844095,256-sample FIR group delay only (5.33 ms)
+4,Direct Convolution,time,1542,1.2573252847762e-15,1815.95392125,1681.2945445,1850.95584095,1746.82912125,1741.7248445,1662.53364095,256-sample FIR group delay only (5.33 ms)
